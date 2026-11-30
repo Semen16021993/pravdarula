@@ -1,3 +1,9 @@
+# Uploaded document delivery
+- [ ] Integrate 11 owner HTML templates and PDF references with questionnaire mapping, handwriting blanks and DOCX/PDF exports.
+- [ ] Deliver all 6 original supplementary files for turnkey purchases, relevant files for individual kits, and include them in ZIP.
+- [ ] Protect original files behind existing Yandex cabinet authentication and purchase checks; awaiting permission for local server-code change, no deployment.
+- [ ] Verify document generation for full/partial/empty forms and cabinet downloads; run regression tests.
+
 # Release path blocker
 - [x] Reproduced the 38553f5 log: 7 quoted Cyrillic documentation paths plus 16 individually inspected files. Fixed only NUL-delimited Git path reading, retained fail-closed classification and exact review checks; prepared external commit/hash-bound review delivery after the fix commit. No deployment or cloud changes.
 

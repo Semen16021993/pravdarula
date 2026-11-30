@@ -1,4 +1,9 @@
-import { AlignmentType, Document, Footer, Packer, PageNumber, Paragraph, TextRun } from "docx";
+import { AlignmentType, Document, Packer, Paragraph, TextRun } from "docx";
+import { TEMPLATES } from "./document-templates";
+import { documentFields, FIELD_HINTS } from "./document-fields";
+import { decodeAsset, loadDocumentAsset } from "./document-assets";
+import { deliveryFor, MATERIALS, type MaterialId } from "./document-delivery";
+import layouts from "./document-templates/layouts.json";
 import { DOCS, ROADMAP, type Stage } from "./catalog";
 
 export interface FormData {
@@ -14,74 +19,52 @@ export const emptyForm: FormData = {
   courtAddress: "", passport: "",
 };
 
-/** Пустое поле не угадывается — остаётся явное место для ручного заполнения. */
-export function v(value: string, placeholder: string): string {
-  return value.trim() ? value.trim() : `[${placeholder}]`;
-}
-
-const fmtDate = (d: string) => (d ? d.split("-").reverse().join(".") : "");
-
-function bodies(id: string, f: FormData): { title: string; paras: string[] } {
-  const date = v(fmtDate(f.accidentDate), "ДАТА ДТП");
-  const place = v(f.accidentPlace, "МЕСТО ДТП");
-  const time = v(f.accidentTime, "ВРЕМЯ ДТП");
-  const car = v(f.carNumber, "ГОСНОМЕР");
-  const fact = `${date} около ${time} по адресу: ${place} произошло ДТП с участием автомобиля с г/н ${car}.`;
-  const map: Record<string, { title: string; paras: string[] }> = {
-    gibdd_familiarize: { title: "ЗАЯВЛЕНИЕ\nоб ознакомлении с материалами дела", paras: [fact, "В отношении меня проводится проверка по ч. 2 ст. 12.27 КоАП РФ.", "На основании ч. 1 ст. 25.1 КоАП РФ прошу предоставить мне возможность ознакомиться со всеми материалами дела, в том числе с правом фотографирования."] },
-    receipt: { title: "РАСПИСКА\nв получении денежных средств", paras: [`Я, ________________________________ (ФИО потерпевшего), паспорт ____________________, получил(а) от ${v(f.fio, "ФИО")}, паспорт ${v(f.passport, "ПАСПОРТНЫЕ ДАННЫЕ")}, денежные средства в размере ____________ рублей в счёт компенсации морального и материального вреда, причинённого в результате ДТП ${date} по адресу: ${place}, с участием автомобиля г/н ${car} и автомобиля г/н ______________.`, "Претензий материального и морального характера не имею."] },
-    victim_requalify_gibdd: { title: "ЗАЯВЛЕНИЕ\nпотерпевшего", paras: [fact, `Водитель ${v(f.fio, "ФИО")} полностью возместил причинённый вред, претензий не имею.`, "Прошу квалифицировать действия водителя по ч. 1 ст. 12.27 КоАП РФ."] },
-    requalify_gibdd: { title: "ХОДАТАЙСТВО\nо переквалификации", paras: [fact, "Умысла на оставление места ДТП не имел.", "Прошу квалифицировать мои действия по ч. 1 ст. 12.27 КоАП РФ."] },
-    postpone_court: { title: "ХОДАТАЙСТВО\nоб отложении судебного заседания", paras: ["В производстве суда находится дело об административном правонарушении по ч. 2 ст. 12.27 КоАП РФ в отношении меня.", "Для реализации права на защиту мне необходимо время для ознакомления с материалами дела.", "Прошу отложить рассмотрение дела."] },
-    art29_court: { title: "ХОДАТАЙСТВО\nо применении ст. 2.9 КоАП РФ", paras: [fact, "Совершённое деяние не повлекло существенного нарушения охраняемых общественных отношений.", "Прошу освободить меня от административной ответственности в связи с малозначительностью и ограничиться устным замечанием."] },
-    requalify_court: { title: "ХОДАТАЙСТВО\nо переквалификации", paras: [fact, "Прошу переквалифицировать мои действия с ч. 2 на ч. 1 ст. 12.27 КоАП РФ."] },
-    terminate_court: { title: "ХОДАТАЙСТВО\nо прекращении производства по делу", paras: [fact, "Материалы дела не подтверждают наличие состава административного правонарушения.", "На основании п. 2 ч. 1 ст. 24.5 КоАП РФ прошу прекратить производство по делу."] },
-    trace_expertise: { title: "ХОДАТАЙСТВО\nо назначении трасологической экспертизы", paras: [fact, "Факт контактного взаимодействия транспортных средств вызывает сомнения.", "Прошу назначить судебную трасологическую экспертизу."] },
-    court_familiarize: { title: "ЗАЯВЛЕНИЕ\nоб ознакомлении с материалами дела", paras: ["В производстве суда находится дело по ч. 2 ст. 12.27 КоАП РФ в отношении меня.", "На основании ч. 1 ст. 25.1 КоАП РФ прошу ознакомить меня с материалами дела с правом фотосъёмки."] },
-    attach_court: { title: "ХОДАТАЙСТВО\nо приобщении документов к материалам дела", paras: ["В производстве суда находится дело об административном правонарушении, предусмотренном ч. 2 ст. 12.27 КоАП РФ, в отношении меня.", "Имеющиеся у меня документы имеют значение для правильного и всестороннего рассмотрения дела и подтверждают обстоятельства, на которые я ссылаюсь в своей позиции.", "На основании ст. 24.4, ч. 1 ст. 25.1 КоАП РФ прошу приобщить к материалам дела следующие документы:", "1. [НАИМЕНОВАНИЕ ДОКУМЕНТА]", "2. [НАИМЕНОВАНИЕ ДОКУМЕНТА]", "3. [НАИМЕНОВАНИЕ ДОКУМЕНТА]"] },
-    objections_kit: { title: "КОМПЛЕКТ\nдля письменных возражений", paras: ["Образцы возражений, библиотека формулировок и пояснительная записка.", "[МАТЕРИАЛЫ КОМПЛЕКТА БУДУТ ПРЕДОСТАВЛЕНЫ ВЛАДЕЛЬЦЕМ ПРОЕКТА]"] },
-    speech_kit: { title: "КОМПЛЕКТ\nдля выступления в суде", paras: ["Образцы судебных речей и ключевые принципы подготовки выступления.", "[МАТЕРИАЛЫ КОМПЛЕКТА БУДУТ ПРЕДОСТАВЛЕНЫ ВЛАДЕЛЬЦЕМ ПРОЕКТА]"] },
-  };
-  return map[id]!;
+/** Empty form values remain handwriting rules, never technical placeholders. */
+export function v(value: string, hint: string): string {
+  return value.trim() || `________________ (${hint.toLowerCase()})`;
 }
 
 const run = (text: string, bold = false) => new TextRun({ text, bold, font: "Times New Roman", size: 24 });
-
-function headerLines(id: string, f: FormData): string[] {
-  const a = DOCS[id]!.addressee;
-  const lines: string[] = [];
-  if (a === "gibdd") lines.push(`В ${v(f.gibddName, "НАИМЕНОВАНИЕ ПОДРАЗДЕЛЕНИЯ ГИБДД")}`, v(f.gibddAddress, "АДРЕС ГИБДД"));
-  if (a === "court") lines.push(`В ${v(f.courtName, "НАИМЕНОВАНИЕ СУДА")}`, v(f.courtAddress, "АДРЕС СУДА"));
-  if (a === "none") return [];
-  lines.push(`от ${v(f.fio, "ФИО")}`, `${v(f.birthYear, "ГОД РОЖДЕНИЯ")} г.р.`, `адрес: ${v(f.address, "АДРЕС")}`, `тел.: ${v(f.phone, "ТЕЛЕФОН")}`, `email: ${v(f.email, "EMAIL")}`);
-  return lines;
-}
-
-function header(id: string, f: FormData): Paragraph[] {
-  return headerLines(id, f).map((t) => new Paragraph({ indent: { left: 5000 }, alignment: AlignmentType.LEFT, children: [run(t)] }));
-}
-
 function build(children: Paragraph[]) {
-  return new Document({
-    sections: [{
-      properties: {},
-      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: "Times New Roman", size: 24 })] })] }) },
-      children,
-    }],
-  });
+  return new Document({ sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 680, bottom: 680, left: 964, right: 964 } } }, children }] });
 }
 
+/** Full owner-provided wording, populated by explicit questionnaire fields. */
 export function buildDoc(id: string, f: FormData) {
-  const b = bodies(id, f);
-  return build([
-    ...header(id, f),
-    new Paragraph({ text: "" }),
-    ...b.title.split("\n").map((t) => new Paragraph({ alignment: AlignmentType.CENTER, children: [run(t, true)] })),
-    new Paragraph({ text: "" }),
-    ...b.paras.map((t) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, indent: { firstLine: 709 }, children: [run(t)] })),
-    new Paragraph({ text: "" }),
-    new Paragraph({ children: [run(`«___» __________ 20__ г.            ____________ / ${v(f.fio, "ФИО")}`)] }),
-  ]);
+  const source = TEMPLATES[id];
+  if (!source) throw new Error("Для комплекта скачайте входящие в него материалы.");
+  const doc = new DOMParser().parseFromString(source, "text/html");
+  const values = documentFields(f);
+  for (const field of doc.querySelectorAll("[data-field],[data-key]")) {
+    const key = field.getAttribute("data-field") ?? field.getAttribute("data-key") ?? "";
+    const value = values[key]?.trim();
+    const original = field.textContent?.trim() ?? "";
+    field.textContent = value || original || "________________";
+    if (!value && !field.parentElement?.querySelector("small") && FIELD_HINTS[key]) {
+      field.append(` (${FIELD_HINTS[key]})`);
+    }
+  }
+  const paragraphs: Paragraph[] = [];
+  const append = (element: Element, alignment: typeof AlignmentType[keyof typeof AlignmentType] = AlignmentType.JUSTIFIED) => {
+    const text = element.textContent?.replace(/\s+/g, " ").trim();
+    if (text) paragraphs.push(new Paragraph({ alignment, spacing: { after: 80 }, children: [run(text, /^H[123]$/.test(element.tagName))] }));
+  };
+  if (doc.querySelector("svg")) {
+    for (const element of doc.querySelectorAll("svg text")) {
+      if (element.hasAttribute("data-field") || element.textContent?.trim()) append(element, element.getAttribute("text-anchor") === "end" ? AlignmentType.RIGHT : AlignmentType.LEFT);
+    }
+  } else {
+    const visit = (element: Element) => {
+      if (["STYLE", "SCRIPT", "META", "TITLE"].includes(element.tagName)) return;
+      if (["P", "H1", "H2", "H3", "LI", "FOOTER"].includes(element.tagName) || element.classList.contains("row") || element.classList.contains("line") || element.parentElement?.tagName === "HEADER") {
+        append(element, element.parentElement?.tagName === "HEADER" ? AlignmentType.RIGHT : /^H[12]$/.test(element.tagName) ? AlignmentType.CENTER : AlignmentType.JUSTIFIED);
+        return;
+      }
+      for (const child of element.children) visit(child);
+    };
+    visit(doc.body);
+  }
+  return build(paragraphs);
 }
 
 export function buildInstruction(stage: Stage, f: FormData) {
@@ -94,7 +77,8 @@ export function buildInstruction(stage: Stage, f: FormData) {
     ps.push(new Paragraph({ children: [run(`Шаг ${i + 1}. ${s.title}`, true)] }));
     ps.push(new Paragraph({ children: [run(`${s.why} Когда: ${s.when.toLowerCase()}.`)] }));
     s.docs.forEach((d) => {
-      const doc = DOCS[d]!;
+      const doc = DOCS[d];
+      if (!doc) return;
       const to = doc.addressee === "gibdd" ? v(f.gibddName, "ПОДРАЗДЕЛЕНИЕ ГИБДД") : doc.addressee === "court" ? v(f.courtName, "СУД") : "передаётся потерпевшему";
       ps.push(new Paragraph({ indent: { left: 400 }, children: [run(`— ${doc.title}. Адресат: ${to}. Подача: лично под отметку о принятии на втором экземпляре или почтой с описью.`)] }));
     });
@@ -103,81 +87,111 @@ export function buildInstruction(stage: Stage, f: FormData) {
   return build(ps);
 }
 
-export async function download(doc: Document, name: string) {
-  const blob = await Packer.toBlob(doc);
+export const fileName = (name: string, ext: string) => name.replace(/[^\p{L}\p{N} ._-]/gu, "") + ext;
+
+export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = name.replace(/[^\p{L}\p{N} ._-]/gu, "") + ".docx";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-const fileName = (name: string, ext: string) => name.replace(/[^\p{L}\p{N} ._-]/gu, "") + ext;
-
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = name; a.click();
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-/** Все документы одним ZIP-архивом: DOCX + PDF каждого, плюс инструкция для комплекса. */
-export async function downloadZip(ids: string[], f: FormData, opts?: { instruction?: Stage | undefined; archiveName?: string | undefined }) {
-  const { default: JSZip } = await import("jszip");
-  const zip = new JSZip();
-  const used = new Set<string>();
-  const put = (name: string, data: Blob | Uint8Array) => {
-    let n = name, i = 2;
-    while (used.has(n)) n = name.replace(/(\.\w+)$/, ` (${i++})$1`);
-    used.add(n);
-    zip.file(n, data);
-  };
-  for (const id of ids) {
-    const title = DOCS[id]!.title;
-    put(fileName(title, ".docx"), await Packer.toBlob(buildDoc(id, f)));
-    put(fileName(title, ".pdf"), await buildPdfBytes(id, f));
+/** Call synchronously on a ready-file button, preserving iOS user activation. */
+export async function deliverBlob(blob: Blob, name: string) {
+  const file = new File([blob], name, { type: blob.type });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; }
+    catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }
   }
-  if (opts?.instruction) {
-    put(fileName("Инструкция Право Руля", ".docx"), await Packer.toBlob(buildInstruction(opts.instruction, f)));
-  }
-  const blob = await zip.generateAsync({ type: "blob" });
-  saveBlob(blob, fileName(opts?.archiveName ?? "Документы Право Руля", ".zip"));
+  saveBlob(blob, name);
 }
 
-/** PDF с тем же содержимым, что и DOCX (шрифт с кириллицей из /fonts). */
+export async function download(doc: Document, name: string) {
+  saveBlob(await Packer.toBlob(doc), fileName(name, ".docx"));
+}
+
+type FieldLayout = { key: string; page: number; x: number; y: number; h: number; width: number; align: string; hint: string; size: number };
+
+/** Original vector PDF + explicit values: original legal text and page count are preserved. */
 export async function buildPdfBytes(id: string, f: FormData): Promise<Uint8Array> {
-  const [{ PDFDocument, rgb }, fontkit] = await Promise.all([import("pdf-lib"), import("@pdf-lib/fontkit").then((m) => m.default)]);
-  const pdf = await PDFDocument.create();
+  const [{ PDFDocument, rgb }, fontkit, asset] = await Promise.all([
+    import("pdf-lib"), import("@pdf-lib/fontkit").then((m) => m.default), loadDocumentAsset(id),
+  ]);
+  if (!asset.pdf) throw new Error("PDF не найден.");
+  const pdf = await PDFDocument.load(decodeAsset(asset.pdf));
   pdf.registerFontkit(fontkit);
-  const [r, b] = await Promise.all(["/fonts/LiberationSerif-Regular.ttf", "/fonts/LiberationSerif-Bold.ttf"].map((u) => fetch(u).then((x) => x.arrayBuffer())));
-  const reg = await pdf.embedFont(r!, { subset: true });
-  const bold = await pdf.embedFont(b!, { subset: true });
-  const size = 12, lh = 17, W = 595, H = 842, L = 85, R = 42, T = 57, B = 57, maxW = W - L - R;
-  let page = pdf.addPage([W, H]);
-  let y = H - T;
-  const nl = () => { if (y < B) { page = pdf.addPage([W, H]); y = H - T; } };
-  const wrap = (t: string, font: typeof reg, w: number) => {
-    const out: string[] = []; let line = "";
-    for (const word of t.split(" ")) {
-      const test = line ? line + " " + word : word;
-      if (font.widthOfTextAtSize(test, size) > w && line) { out.push(line); line = word; } else line = test;
+  const response = await fetch("/fonts/LiberationSerif-Regular.ttf");
+  if (!response.ok) throw new Error("Не удалось загрузить шрифт документа.");
+  const font = await pdf.embedFont(await response.arrayBuffer(), { subset: true });
+  const values = documentFields(f);
+  const fields = (layouts as Record<string, FieldLayout[]>)[id] ?? [];
+  for (const field of fields) {
+    const page = pdf.getPage(Math.min(field.page, pdf.getPageCount() - 1));
+    const value = values[field.key];
+    const size = 12;
+    const width = Math.max(field.width, 30);
+    if (value) {
+      // Fit within the actual reserved rule. No truncation and no synthetic values.
+      const words = value.split(/\s+/); const lines: string[] = []; let current = "";
+      for (const word of words) {
+        const next = current ? `${current} ${word}` : word;
+        if (font.widthOfTextAtSize(next, size) > width && current) { lines.push(current); current = word; }
+        else current = next;
+      }
+      if (current) lines.push(current);
+      const lineHeight = 12;
+      const start = Math.max(3, field.y - Math.max(0, lines.length - 1) * lineHeight);
+      page.drawRectangle({ x: field.x, y: page.getHeight() - field.y - field.h + 1, width, height: Math.max(field.h, field.y - start + field.h) - 1, color: rgb(1, 1, 1) });
+      lines.forEach((line, i) => {
+        const textWidth = font.widthOfTextAtSize(line, size);
+        const fitted = textWidth > width ? size * width / textWidth : size;
+        const x = field.align === "right" ? field.x + width - font.widthOfTextAtSize(line, fitted) : field.align === "center" ? field.x + (width - font.widthOfTextAtSize(line, fitted)) / 2 : field.x;
+        page.drawText(line, { x, y: page.getHeight() - start - i * lineHeight - 11, size: fitted, font });
+      });
+    } else if (field.key && !field.hint) {
+      const hint = FIELD_HINTS[field.key];
+      if (hint) {
+        const text = `(${hint})`; const hintSize = Math.min(7, width / font.widthOfTextAtSize(text, 1));
+        page.drawText(text, { x: field.x, y: page.getHeight() - field.y - field.h - 5, size: hintSize, font });
+      }
     }
-    out.push(line); return out;
-  };
-  const draw = (t: string, x: number, font = reg) => { nl(); page.drawText(t, { x, y, size, font, color: rgb(0, 0, 0) }); y -= lh; };
-  for (const h of headerLines(id, f)) for (const l of wrap(h, reg, maxW - 250)) draw(l, L + 250);
-  y -= lh;
-  const bd = bodies(id, f);
-  for (const t of bd.title.split("\n")) draw(t, L + (maxW - bold.widthOfTextAtSize(t, size)) / 2, bold);
-  y -= lh;
-  for (const p of bd.paras) wrap(p, reg, maxW - 35).forEach((l, i) => draw(l, i === 0 ? L + 35 : L));
-  y -= lh;
-  draw(`«___» __________ 20__ г.        ____________ / ${v(f.fio, "ФИО")}`, L);
-  pdf.getPages().forEach((pg, i) => { const n = String(i + 1); pg.drawText(n, { x: W / 2 - reg.widthOfTextAtSize(n, 10) / 2, y: 30, size: 10, font: reg }); });
+  }
   return pdf.save();
 }
 
+export async function documentBlob(id: string, format: "docx" | "pdf", f: FormData): Promise<Blob> {
+  if (id in MATERIALS) {
+    const asset = await loadDocumentAsset(id);
+    if (!asset.file) throw new Error("Материал не найден.");
+    const material = MATERIALS[id as MaterialId];
+    return new Blob([decodeAsset(asset.file) as BlobPart], { type: material.extension === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  }
+  if (format === "docx") return Packer.toBlob(buildDoc(id, f));
+  return new Blob([await buildPdfBytes(id, f) as BlobPart], { type: "application/pdf" });
+}
+
+export async function buildZip(ids: string[], f: FormData, opts?: { instruction?: Stage | undefined; archiveName?: string | undefined }): Promise<Blob> {
+  const { default: JSZip } = await import("jszip");
+  const zip = new JSZip();
+  const delivery = deliveryFor({ mode: opts?.instruction ? "complex" : "single", docs: ids });
+  for (const id of delivery.templates) {
+    const doc = DOCS[id];
+    if (!doc) continue;
+    zip.file(fileName(doc.title, ".docx"), await documentBlob(id, "docx", f));
+    zip.file(fileName(doc.title, ".pdf"), await documentBlob(id, "pdf", f));
+  }
+  for (const id of delivery.materials) {
+    const material = MATERIALS[id];
+    zip.file(fileName(material.title, `.${material.extension}`), await documentBlob(id, material.extension, f));
+  }
+  if (opts?.instruction) zip.file("Инструкция Право Руля.docx", await Packer.toBlob(buildInstruction(opts.instruction, f)));
+  return zip.generateAsync({ type: "blob", compression: "STORE" });
+}
+
+export async function downloadZip(ids: string[], f: FormData, opts?: { instruction?: Stage | undefined; archiveName?: string | undefined }) {
+  saveBlob(await buildZip(ids, f, opts), fileName(opts?.archiveName ?? "Документы Право Руля", ".zip"));
+}
 export async function downloadPdf(id: string, f: FormData, name: string) {
-  const bytes = await buildPdfBytes(id, f);
-  saveBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), fileName(name, ".pdf"));
+  saveBlob(await documentBlob(id, "pdf", f), fileName(name, ".pdf"));
 }

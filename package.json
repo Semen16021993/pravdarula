@@ -62,6 +62,7 @@
     "jszip": "^3.10.2",
     "lucide-react": "^0.575.0",
     "pdf-lib": "^1.17.1",
+    "petrovich": "^0.2.1",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
     "react-dom": "^19.2.0",
