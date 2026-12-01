@@ -11,6 +11,7 @@ import { AccessTokenCredentialsProvider } from "@ydbjs/auth/access-token";
 import { query } from "@ydbjs/query";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { priceOrder, type Mode, type Stage } from "../src/lib/catalog";
+import { documentForPaidOrders } from "./documents";
 
 type GatewayEvent = {
   url?: string;
@@ -589,6 +590,15 @@ async function route(sql: Sql, token: string, event: GatewayEvent) {
   if (method === "GET" && path === "/api/cabinet") {
     const session = await getSession(sql, event);
     if (!session) throw httpError(401, "Войдите в личный кабинет.");
+    const documentId = event.queryStringParameters?.document
+      ?? new URL(event.url || event.path || "/", "https://gateway.invalid").searchParams.get("document");
+    if (documentId !== null && documentId !== undefined) {
+      const paidOrders = rows<{ user_id: string; status: string; mode: string; docs: unknown }>(
+        await sql`SELECT user_id, status, mode, docs FROM orders
+          WHERE user_id = ${session.userId} AND status = "paid"`,
+      );
+      return json(200, documentForPaidOrders(session.userId, documentId, paidOrders));
+    }
     return getCabinet(sql, session);
   }
   if ((method === "PUT" || method === "POST") && path === "/api/cabinet/form") {

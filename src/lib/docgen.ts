@@ -1,8 +1,7 @@
-import { AlignmentType, Document, Packer, Paragraph, TextRun } from "docx";
-import { TEMPLATES } from "./document-templates";
+import { AlignmentType, BorderStyle, Document, LineRuleType, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
 import { documentFields, FIELD_HINTS } from "./document-fields";
 import { decodeAsset, loadDocumentAsset } from "./document-assets";
-import { deliveryFor, MATERIALS, type MaterialId } from "./document-delivery";
+import { deliveryFor, MATERIALS, type MaterialId, type DocumentAsset } from "./document-delivery";
 import layouts from "./document-templates/layouts.json";
 import { DOCS, ROADMAP, type Stage } from "./catalog";
 
@@ -25,13 +24,13 @@ export function v(value: string, hint: string): string {
 }
 
 const run = (text: string, bold = false) => new TextRun({ text, bold, font: "Times New Roman", size: 24 });
-function build(children: Paragraph[]) {
+function build(children: (Paragraph | Table)[]) {
   return new Document({ sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 680, bottom: 680, left: 964, right: 964 } } }, children }] });
 }
 
 /** Full owner-provided wording, populated by explicit questionnaire fields. */
-export function buildDoc(id: string, f: FormData) {
-  const source = TEMPLATES[id];
+export async function buildDoc(id: string, f: FormData, asset?: DocumentAsset) {
+  const source = (asset ?? await loadDocumentAsset(id)).template;
   if (!source) throw new Error("Для комплекта скачайте входящие в него материалы.");
   const doc = new DOMParser().parseFromString(source, "text/html");
   const values = documentFields(f);
@@ -41,22 +40,66 @@ export function buildDoc(id: string, f: FormData) {
     const original = field.textContent?.trim() ?? "";
     field.textContent = value || original || "________________";
     if (!value && !field.parentElement?.querySelector("small") && FIELD_HINTS[key]) {
-      field.append(` (${FIELD_HINTS[key]})`);
+      const hint = doc.createElement("small");
+      hint.textContent = ` (${FIELD_HINTS[key]})`;
+      field.append(hint);
     }
   }
-  const paragraphs: Paragraph[] = [];
+  // Signature, registration address and all other handwriting-only fields stay blank.
+  for (const field of doc.querySelectorAll(".ruled,.value")) {
+    if (!field.textContent?.trim()) field.textContent = "________________";
+  }
+  const paragraphs: (Paragraph | Table)[] = [];
+  const inline = (node: Node, small = false, bold = false): TextRun[] => {
+    if (node.nodeType === 3) return [new TextRun({ text: node.textContent?.replace(/\s+/g, " ") ?? "", font: "Times New Roman", size: small ? 16 : 24, italics: small, bold })];
+    if (!(node instanceof Element)) return [];
+    return [...node.childNodes].flatMap((child) => inline(child, small || node.tagName === "SMALL", bold || /^H[123]$/.test(node.tagName)));
+  };
+  const paragraph = (element: Element, alignment: typeof AlignmentType[keyof typeof AlignmentType] = AlignmentType.JUSTIFIED) => {
+    const headerField = element.parentElement?.tagName === "HEADER" && element.tagName === "DIV";
+    const children = headerField ? [...element.children].flatMap((child, index) => [
+      ...(index ? [new TextRun({ break: 1 })] : []), ...inline(child),
+    ]) : inline(element);
+    return new Paragraph({ alignment, spacing: { after: /^H[12]$/.test(element.tagName) ? 120 : 60, line: 260 }, children });
+  };
   const append = (element: Element, alignment: typeof AlignmentType[keyof typeof AlignmentType] = AlignmentType.JUSTIFIED) => {
-    const text = element.textContent?.replace(/\s+/g, " ").trim();
-    if (text) paragraphs.push(new Paragraph({ alignment, spacing: { after: 80 }, children: [run(text, /^H[123]$/.test(element.tagName))] }));
+    if (element.textContent?.trim()) paragraphs.push(paragraph(element, alignment));
+  };
+  const table = (elements: Element[]) => {
+    const border = { style: BorderStyle.NONE, size: 0 };
+    return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: {
+      top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border,
+    }, rows: [new TableRow({ children: elements.map((element) => new TableCell({
+      children: [...element.children].length ? [...element.children].map((child) => paragraph(child, AlignmentType.LEFT)) : [paragraph(element, AlignmentType.LEFT)],
+    })) })] });
   };
   if (doc.querySelector("svg")) {
+    const groups = new Map<number, Element[]>();
     for (const element of doc.querySelectorAll("svg text")) {
-      if (element.hasAttribute("data-field") || element.textContent?.trim()) append(element, element.getAttribute("text-anchor") === "end" ? AlignmentType.RIGHT : AlignmentType.LEFT);
+      const y = Number(element.getAttribute("y"));
+      if (!element.textContent?.trim()) continue;
+      groups.set(y, [...(groups.get(y) ?? []), element]);
     }
+    const lines = [...groups.entries()].sort(([a], [b]) => a - b);
+    lines.forEach(([y, elements], index) => {
+      const first = elements[0];
+      if (!first) return;
+      const nextY = lines[index + 1]?.[0] ?? y + 15;
+      const size = Number(first.getAttribute("font-size")) || 12;
+      paragraphs.push(new Paragraph({
+        alignment: elements.every((e) => e.getAttribute("text-anchor") === "end") ? AlignmentType.RIGHT : first.getAttribute("text-anchor") === "middle" ? AlignmentType.CENTER : AlignmentType.LEFT,
+        spacing: { after: 0, line: Math.max(9, nextY - y) * 20, lineRule: LineRuleType.EXACT },
+        children: elements.flatMap((element, i) => [new TextRun({ text: (i ? "  " : "") + (element.textContent ?? ""), font: "Times New Roman", size: size * 2, italics: element.getAttribute("font-style") === "italic", bold: element.getAttribute("font-weight") === "700" })]),
+      }));
+    });
   } else {
     const visit = (element: Element) => {
       if (["STYLE", "SCRIPT", "META", "TITLE"].includes(element.tagName)) return;
-      if (["P", "H1", "H2", "H3", "LI", "FOOTER"].includes(element.tagName) || element.classList.contains("row") || element.classList.contains("line") || element.parentElement?.tagName === "HEADER") {
+      if (element.classList.contains("row") || element.tagName === "FOOTER") {
+        paragraphs.push(table([...element.children]));
+        return;
+      }
+      if (["P", "H1", "H2", "H3", "LI"].includes(element.tagName) || element.classList.contains("line") || element.parentElement?.tagName === "HEADER") {
         append(element, element.parentElement?.tagName === "HEADER" ? AlignmentType.RIGHT : /^H[12]$/.test(element.tagName) ? AlignmentType.CENTER : AlignmentType.JUSTIFIED);
         return;
       }
@@ -107,16 +150,16 @@ export async function deliverBlob(blob: Blob, name: string) {
   saveBlob(blob, name);
 }
 
-export async function download(doc: Document, name: string) {
-  saveBlob(await Packer.toBlob(doc), fileName(name, ".docx"));
+export async function download(doc: Document | Promise<Document>, name: string) {
+  saveBlob(await Packer.toBlob(await doc), fileName(name, ".docx"));
 }
 
 type FieldLayout = { key: string; page: number; x: number; y: number; h: number; width: number; align: string; hint: string; size: number };
 
 /** Original vector PDF + explicit values: original legal text and page count are preserved. */
-export async function buildPdfBytes(id: string, f: FormData): Promise<Uint8Array> {
+export async function buildPdfBytes(id: string, f: FormData, suppliedAsset?: DocumentAsset): Promise<Uint8Array> {
   const [{ PDFDocument, rgb }, fontkit, asset] = await Promise.all([
-    import("pdf-lib"), import("@pdf-lib/fontkit").then((m) => m.default), loadDocumentAsset(id),
+    import("pdf-lib"), import("@pdf-lib/fontkit").then((m) => m.default), suppliedAsset ?? loadDocumentAsset(id),
   ]);
   if (!asset.pdf) throw new Error("PDF не найден.");
   const pdf = await PDFDocument.load(decodeAsset(asset.pdf));
@@ -126,29 +169,24 @@ export async function buildPdfBytes(id: string, f: FormData): Promise<Uint8Array
   const font = await pdf.embedFont(await response.arrayBuffer(), { subset: true });
   const values = documentFields(f);
   const fields = (layouts as Record<string, FieldLayout[]>)[id] ?? [];
+  const overflow: { label: string; value: string }[] = [];
   for (const field of fields) {
     const page = pdf.getPage(Math.min(field.page, pdf.getPageCount() - 1));
     const value = values[field.key];
     const size = 12;
     const width = Math.max(field.width, 30);
     if (value) {
-      // Fit within the actual reserved rule. No truncation and no synthetic values.
-      const words = value.split(/\s+/); const lines: string[] = []; let current = "";
-      for (const word of words) {
-        const next = current ? `${current} ${word}` : word;
-        if (font.widthOfTextAtSize(next, size) > width && current) { lines.push(current); current = word; }
-        else current = next;
+      // Never paint over adjacent text or shrink long addresses into unreadable print.
+      let text = value;
+      if (font.widthOfTextAtSize(value, 9) > width) {
+        let entry = overflow.findIndex((item) => item.value === value && item.label === (FIELD_HINTS[field.key] ?? field.key));
+        if (entry < 0) { entry = overflow.length; overflow.push({ label: FIELD_HINTS[field.key] ?? field.key, value }); }
+        text = `См. дополнение ${entry + 1}`;
       }
-      if (current) lines.push(current);
-      const lineHeight = 12;
-      const start = Math.max(3, field.y - Math.max(0, lines.length - 1) * lineHeight);
-      page.drawRectangle({ x: field.x, y: page.getHeight() - field.y - field.h + 1, width, height: Math.max(field.h, field.y - start + field.h) - 1, color: rgb(1, 1, 1) });
-      lines.forEach((line, i) => {
-        const textWidth = font.widthOfTextAtSize(line, size);
-        const fitted = textWidth > width ? size * width / textWidth : size;
-        const x = field.align === "right" ? field.x + width - font.widthOfTextAtSize(line, fitted) : field.align === "center" ? field.x + (width - font.widthOfTextAtSize(line, fitted)) / 2 : field.x;
-        page.drawText(line, { x, y: page.getHeight() - start - i * lineHeight - 11, size: fitted, font });
-      });
+      const fitted = Math.min(size, width / font.widthOfTextAtSize(text, 1));
+      page.drawRectangle({ x: field.x, y: page.getHeight() - field.y - field.h + 1, width, height: field.h - 1, color: rgb(1, 1, 1) });
+      const x = field.align === "right" ? field.x + width - font.widthOfTextAtSize(text, fitted) : field.align === "center" ? field.x + (width - font.widthOfTextAtSize(text, fitted)) / 2 : field.x;
+      page.drawText(text, { x, y: page.getHeight() - field.y - 11, size: fitted, font });
     } else if (field.key && !field.hint) {
       const hint = FIELD_HINTS[field.key];
       if (hint) {
@@ -157,18 +195,36 @@ export async function buildPdfBytes(id: string, f: FormData): Promise<Uint8Array
       }
     }
   }
+  if (overflow.length) {
+    let page = pdf.addPage([595.28, 841.89]); let y = 794;
+    page.drawText("Дополнение к документу", { x: 47, y, size: 14, font }); y -= 28;
+    for (const [index, item] of overflow.entries()) {
+      const text = `${index + 1}. ${item.label}: ${item.value}`;
+      let line = "";
+      const write = () => {
+        if (y < 47) { page = pdf.addPage([595.28, 841.89]); y = 794; }
+        page.drawText(line, { x: 47, y, size: 12, font }); y -= 16; line = "";
+      };
+      for (const character of text) {
+        if (font.widthOfTextAtSize(line + character, 12) > 501) write();
+        line += character;
+      }
+      if (line) write();
+      y -= 12;
+    }
+  }
   return pdf.save();
 }
 
-export async function documentBlob(id: string, format: "docx" | "pdf", f: FormData): Promise<Blob> {
+export async function documentBlob(id: string, format: "docx" | "pdf", f: FormData, suppliedAsset?: DocumentAsset): Promise<Blob> {
+  const asset = suppliedAsset ?? await loadDocumentAsset(id);
   if (id in MATERIALS) {
-    const asset = await loadDocumentAsset(id);
     if (!asset.file) throw new Error("Материал не найден.");
     const material = MATERIALS[id as MaterialId];
     return new Blob([decodeAsset(asset.file) as BlobPart], { type: material.extension === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
   }
-  if (format === "docx") return Packer.toBlob(buildDoc(id, f));
-  return new Blob([await buildPdfBytes(id, f) as BlobPart], { type: "application/pdf" });
+  if (format === "docx") return Packer.toBlob(await buildDoc(id, f, asset));
+  return new Blob([await buildPdfBytes(id, f, asset) as BlobPart], { type: "application/pdf" });
 }
 
 export async function buildZip(ids: string[], f: FormData, opts?: { instruction?: Stage | undefined; archiveName?: string | undefined }): Promise<Blob> {
@@ -178,8 +234,9 @@ export async function buildZip(ids: string[], f: FormData, opts?: { instruction?
   for (const id of delivery.templates) {
     const doc = DOCS[id];
     if (!doc) continue;
-    zip.file(fileName(doc.title, ".docx"), await documentBlob(id, "docx", f));
-    zip.file(fileName(doc.title, ".pdf"), await documentBlob(id, "pdf", f));
+    const asset = await loadDocumentAsset(id);
+    zip.file(fileName(doc.title, ".docx"), await documentBlob(id, "docx", f, asset));
+    zip.file(fileName(doc.title, ".pdf"), await documentBlob(id, "pdf", f, asset));
   }
   for (const id of delivery.materials) {
     const material = MATERIALS[id];

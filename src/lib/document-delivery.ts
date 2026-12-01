@@ -34,4 +34,4 @@ export function canDownload(purchases: DownloadPurchase[], id: string): boolean 
   });
 }
 
-export type DocumentAsset = { pdf?: string; file?: string };
+export type DocumentAsset = { pdf?: string; file?: string; template?: string };

@@ -12,7 +12,10 @@ import {
 import { DocumentCard } from "./DocumentCard";
 import { checkPayment, createPayment } from "@/lib/payments.functions";
 import { FileCabinet } from "./FileCabinet";
-import { buildDoc, buildInstruction, download, downloadPdf, downloadZip, emptyForm, type FormData } from "@/lib/docgen";
+import { buildInstruction, buildZip, download, emptyForm, fileName, type FormData } from "@/lib/docgen";
+import { deliveryFor } from "@/lib/document-delivery";
+import { MaterialDownloads } from "./MaterialDownloads";
+import { FileDownloadButton } from "./FileDownloadButton";
 
 type Step = "mode" | "stage" | "form" | "offer" | "paid" | "cabinet";
 type OrderStatus = "draft" | "pending" | "paid" | "failed";
@@ -447,36 +450,22 @@ function ComplexStep({ s, set, onPaid, preview }: P) {
 }
 
 function ZipAllButton({ ids, form, instruction, name }: { ids: string[]; form: FormData; instruction?: Stage; name: string }) {
-  const [busy, setBusy] = useState(false);
-  const go = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await downloadZip(ids, form, { instruction, archiveName: name });
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Button size="lg" className="w-full sm:w-auto" variant="outline" disabled={busy} onClick={go}>
-      {busy ? <Loader2 className="animate-spin" /> : <FolderDown />}
-      {busy ? "Собираю архив…" : "Скачать всё одним архивом"}
-    </Button>
-  );
+  return <FileDownloadButton size="lg" className="w-full sm:w-auto" variant="outline" icon={FolderDown}
+    label="Скачать всё одним архивом" name={fileName(name, ".zip")}
+    generate={() => buildZip(ids, form, { instruction, archiveName: name })} />;
 }
 
 function PaidStep({ s, onReset }: { s: State; onReset: () => void }) {
-  const get = (id: string) => download(buildDoc(id, s.form), DOCS[id]!.title);
-  const pdf = (id: string) => downloadPdf(id, s.form, DOCS[id]!.title);
+  const delivery = deliveryFor({ mode: s.mode ?? "single", docs: s.purchased });
   return (
     <section>
       <span className="chip">Оплачено · документы доступны</span>
       <h1 className="mt-3 text-3xl font-bold md:text-4xl">Ваши документы готовы</h1>
-      <p className="mt-2 text-muted-foreground">Поля в квадратных скобках заполните от руки перед подачей.</p>
+      <p className="mt-2 text-muted-foreground">Незаполненные поля и подпись впишите от руки перед подачей.</p>
 
       {s.mode === "complex" ? (
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
-          <FileCabinet sections={[{ docs: complexDocs(s.stage!) }]} onDocx={get} onPdf={pdf} />
+          <div className="min-w-0"><FileCabinet sections={[{ docs: delivery.templates }]} form={s.form} /><MaterialDownloads ids={delivery.materials} form={s.form} /></div>
           <div className="panel h-fit">
             <h3 className="text-lg font-bold">Письменная инструкция</h3>
             <p className="mt-1 text-sm text-muted-foreground">Порядок действий, адресаты и способы подачи.</p>
@@ -488,8 +477,9 @@ function PaidStep({ s, onReset }: { s: State; onReset: () => void }) {
         </div>
       ) : (
         <div className="mt-6">
-          <FileCabinet sections={[{ docs: s.purchased }]} onDocx={get} onPdf={pdf} />
-          {s.purchased.length > 1 && <div className="mt-6"><ZipAllButton ids={s.purchased} form={s.form} name="Документы Право Руля" /></div>}
+          <FileCabinet sections={[{ docs: delivery.templates }]} form={s.form} />
+          <MaterialDownloads ids={delivery.materials} form={s.form} />
+          <div className="mt-6"><ZipAllButton ids={s.purchased} form={s.form} name="Документы Право Руля" /></div>
         </div>
       )}
 
@@ -506,8 +496,6 @@ function PaidStep({ s, onReset }: { s: State; onReset: () => void }) {
 }
 
 function CabinetStep({ form, email, purchases, onMore }: { form: FormData; email: string; purchases: Purchase[]; onMore: () => void }) {
-  const get = (id: string) => download(buildDoc(id, form), DOCS[id]!.title);
-  const pdf = (id: string) => downloadPdf(id, form, DOCS[id]!.title);
   const list = [...purchases].reverse();
   return (
     <section>
@@ -521,17 +509,16 @@ function CabinetStep({ form, email, purchases, onMore }: { form: FormData; email
         </div>
       ) : (
         <div className="mt-8 space-y-10">
-          {list.map((p) => (
+          {list.map((p) => {
+            const delivery = deliveryFor(p);
+            return (
             <div key={p.at}>
               <h2 className="text-xl font-bold">
                 {p.mode === "complex" ? "Комплекс" : "Документы"} · стадия {p.stage}
                 <span className="ml-2 text-sm font-normal text-muted-foreground">от {new Date(p.at).toLocaleDateString("ru-RU")}</span>
               </h2>
               <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
-                <FileCabinet
-                  sections={[{ docs: p.mode === "complex" ? complexDocs(p.stage) : p.docs }]}
-                  onDocx={get} onPdf={pdf}
-                />
+                <div className="min-w-0"><FileCabinet sections={[{ docs: delivery.templates }]} form={form} /><MaterialDownloads ids={delivery.materials} form={form} /></div>
                 {p.mode === "complex" && (
                   <div className="panel h-fit">
                     <h3 className="text-lg font-bold">Письменная инструкция</h3>
@@ -541,12 +528,12 @@ function CabinetStep({ form, email, purchases, onMore }: { form: FormData; email
                     </div>
                   </div>
                 )}
-                {p.mode !== "complex" && p.docs.length > 1 && (
+                {p.mode !== "complex" && (
                   <div className="mt-4 lg:col-span-2"><ZipAllButton ids={p.docs} form={form} name="Документы Право Руля" /></div>
                 )}
               </div>
             </div>
-          ))}
+          ); })}
           <div className="panel border-primary bg-secondary">
             <h2 className="text-2xl font-bold">Нужны ещё документы?</h2>
             <p className="mt-2 text-muted-foreground">Дело перешло на новую стадию или понадобился другой документ — докупите его, анкету заполнять заново не нужно.</p>

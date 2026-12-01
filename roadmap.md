@@ -1,7 +1,7 @@
 # Uploaded document delivery
 - [ ] Integrate 11 owner HTML templates and PDF references with questionnaire mapping, handwriting blanks and DOCX/PDF exports.
 - [ ] Deliver all 6 original supplementary files for turnkey purchases, relevant files for individual kits, and include them in ZIP.
-- [ ] Protect original files behind existing Yandex cabinet authentication and purchase checks; awaiting permission for local server-code change, no deployment.
+- [ ] Protect original files behind existing Yandex cabinet authentication and paid-order checks; local code changes approved, no deployment. Yandex Pay test mode is temporarily disabled: leave payment settings unchanged and verify with isolated tests.
 - [ ] Verify document generation for full/partial/empty forms and cabinet downloads; run regression tests.
 
 # Release path blocker
