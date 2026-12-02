@@ -1,1 +1,1239 @@
-{"art29_court":[{"key":"courtName","token":"QF000","width":274.95703125,"align":"right","hint":"(наименование суда или судебного участка)","original":"","size":12,"page":0,"x":30.915863037109375,"y":32.806663513183594,"h":13.288749694824219},{"key":"courtAddress","token":"QF001","width":274.95703125,"align":"right","hint":"(адрес суда)","original":"","size":12,"page":0,"x":30.915863037109375,"y":60.556007385253906,"h":13.288749694824219},{"key":"driverFullName","token":"QF002","width":274.95703125,"align":"right","hint":"(заявитель — ФИО полностью)","original":"","size":12,"page":0,"x":30.915863037109375,"y":88.30535888671875,"h":13.288749694824219},{"key":"birthYear","token":"QF003","width":137.47265625,"align":"right","hint":"(год рождения)","original":"","size":12,"page":0,"x":305.8813781738281,"y":116.05470275878906,"h":13.288742065429688},{"key":"actualAddress","token":"QF004","width":274.95703125,"align":"right","hint":"(фактический адрес заявителя)","original":"","size":12,"page":0,"x":30.915863037109375,"y":143.80404663085938,"h":13.28875732421875},{"key":"phone","token":"QF005","width":137.47265625,"align":"right","hint":"(телефон заявителя)","original":"","size":12,"page":0,"x":305.8813781738281,"y":172.30337524414062,"h":13.28875732421875},{"key":"email","token":"QF006","width":137.47265625,"align":"right","hint":"(электронная почта заявителя)","original":"","size":12,"page":0,"x":305.8813781738281,"y":200.052734375,"h":13.288742065429688},{"key":"caseNumber","token":"QF007","width":137.47265625,"align":"right","hint":"(номер дела, если известен)","original":"","size":12,"page":0,"x":305.8813781738281,"y":227.80206298828125,"h":13.28875732421875},{"key":"accidentPlace","token":"QF008","width":204,"align":"justify","hint":"","original":"__________________________________","size":12,"page":0,"x":83.4249496459961,"y":342.54937744140625,"h":13.28875732421875},{"key":"driverShort","token":"QF009","width":147.3984375,"align":"center","hint":"(фамилия и инициалы)","original":"","size":12,"page":1,"x":343.0616760253906,"y":183.55303955078125,"h":13.28875732421875}],"attach_court":[{"key":"courtName","token":"QF000","width":258,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9774169921875,"y":41.31795883178711,"h":13.280757904052734},{"key":"courtAddress","token":"QF001","width":258,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9774169921875,"y":77.31796264648438,"h":13.280754089355469},{"key":"driverFullName","token":"QF002","width":258,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9774169921875,"y":113.31796264648438,"h":13.280754089355469},{"key":"actualAddress","token":"QF003","width":258,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9774169921875,"y":149.31797790527344,"h":13.28076171875},{"key":"phone","token":"QF004","width":128,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9774169921875,"y":185.30625915527344,"h":13.28076171875},{"key":"email","token":"QF005","width":128,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9774169921875,"y":221.30625915527344,"h":13.28076171875}],"court_familiarize":[{"key":"courtName","token":"QF000","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":26.31795883178711,"h":13.280757904052734},{"key":"courtAddress","token":"QF001","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":54.314056396484375,"h":13.280754089355469},{"key":"driverFullName","token":"QF002","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":82.31015014648438,"h":13.280754089355469},{"key":"birthYear","token":"QF003","width":129,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9735107421875,"y":110.31796264648438,"h":13.280754089355469},{"key":"actualAddress","token":"QF004","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":138.31407165527344,"h":13.28076171875},{"key":"phone","token":"QF005","width":129,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9735107421875,"y":166.31016540527344,"h":13.28076171875},{"key":"email","token":"QF006","width":129,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9735107421875,"y":194.30625915527344,"h":13.28076171875},{"key":"driverShort","token":"QF007","width":165,"align":"right","hint":"","original":"","size":9,"page":0,"x":382.9735107421875,"y":649.2984619140625,"h":13.28076171875}],"gibdd_familiarize":[{"key":"trafficPoliceUnit","token":"QF000","width":274.95703125,"align":"right","hint":"(наименование подразделения Госавтоинспекции)","original":"","size":12,"page":0,"x":32.12896728515625,"y":30.556640625,"h":13.2890625},{"key":"trafficPoliceAddress","token":"QF001","width":274.95703125,"align":"right","hint":"(адрес подразделения)","original":"","size":12,"page":0,"x":32.12896728515625,"y":59.056640625,"h":13.2890625},{"key":"driverFullName","token":"QF002","width":274.95703125,"align":"right","hint":"(заявитель — ФИО полностью)","original":"","size":12,"page":0,"x":32.12896728515625,"y":86.806640625,"h":13.2890625},{"key":"birthYear","token":"QF003","width":137.47265625,"align":"right","hint":"(год рождения)","original":"","size":12,"page":0,"x":307.09771728515625,"y":115.306640625,"h":13.2890625},{"key":"actualAddress","token":"QF004","width":274.95703125,"align":"right","hint":"(фактический адрес заявителя)","original":"","size":12,"page":0,"x":32.12896728515625,"y":143.056640625,"h":13.2890625},{"key":"phone","token":"QF005","width":137.47265625,"align":"right","hint":"(телефон заявителя)","original":"","size":12,"page":0,"x":307.09771728515625,"y":171.556640625,"h":13.2890625},{"key":"email","token":"QF006","width":137.47265625,"align":"right","hint":"(электронная почта заявителя)","original":"","size":12,"page":0,"x":307.09771728515625,"y":199.306640625,"h":13.2890625},{"key":"accidentDate","token":"QF007","width":96,"align":"justify","hint":"","original":"________________","size":12,"page":0,"x":360.65625,"y":299.806640625,"h":13.2890625},{"key":"accidentTime","token":"QF008","width":60,"align":"justify","hint":"","original":"__________","size":12,"page":0,"x":82.96875,"y":329.806640625,"h":13.2890625},{"key":"accidentPlace","token":"QF009","width":270,"align":"justify","hint":"","original":"_____________________________________________","size":12,"page":0,"x":213.609375,"y":329.806640625,"h":13.2890625},{"key":"driverPlate","token":"QF010","width":120,"align":"justify","hint":"","original":"____________________","size":12,"page":0,"x":279.3515625,"y":359.806640625,"h":13.2890625},{"key":"driverShort","token":"QF011","width":147.3984375,"align":"center","hint":"(фамилия и инициалы)","original":"","size":12,"page":0,"x":344.056640625,"y":716.806640625,"h":13.2890625}],"postpone_court":[{"key":"courtName","token":"QF000","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":26.31795883178711,"h":13.280757904052734},{"key":"courtAddress","token":"QF001","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":54.314056396484375,"h":13.280754089355469},{"key":"driverFullName","token":"QF002","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":82.31015014648438,"h":13.280754089355469},{"key":"birthYear","token":"QF003","width":129,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9735107421875,"y":110.31796264648438,"h":13.280754089355469},{"key":"actualAddress","token":"QF004","width":259,"align":"right","hint":"","original":"","size":9,"page":0,"x":288.9735107421875,"y":138.31407165527344,"h":13.28076171875},{"key":"phone","token":"QF005","width":129,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9735107421875,"y":166.31016540527344,"h":13.28076171875},{"key":"email","token":"QF006","width":129,"align":"right","hint":"","original":"","size":9,"page":0,"x":418.9735107421875,"y":194.30625915527344,"h":13.28076171875},{"key":"driverShort","token":"QF007","width":165,"align":"right","hint":"","original":"","size":9,"page":0,"x":382.9735107421875,"y":619.4976806640625,"h":13.28076171875}],"receipt":[{"key":"","token":"QF000","width":242.35546875,"align":"start","hint":"(место составления)","original":"","size":12,"page":0,"x":48.3046875,"y":81.556640625,"h":13.2890625},{"key":"","token":"QF001","width":242.3671875,"align":"start","hint":"(дата получения денег и составления расписки)","original":"","size":12,"page":0,"x":304.828125,"y":81.556640625,"h":13.2890625},{"key":"victimFullName","token":"QF002","width":308.5546875,"align":"start","hint":"(ФИО потерпевшего полностью)","original":"","size":12,"page":0,"x":48.3046875,"y":136.306640625,"h":13.2890625},{"key":"","token":"QF003","width":57.85546875,"align":"start","hint":"(пол)","original":"","size":12,"page":0,"x":371.02734375,"y":136.306640625,"h":13.2890625},{"key":"","token":"QF004","width":104.14453125,"align":"start","hint":"(дата рождения)","original":"","size":12,"page":0,"x":443.05078125,"y":136.306640625,"h":13.2890625},{"key":"","token":"QF005","width":242.35546875,"align":"start","hint":"(место рождения)","original":"","size":12,"page":0,"x":48.3046875,"y":167.806640625,"h":13.2890625},{"key":"","token":"QF006","width":242.3671875,"align":"start","hint":"(паспорт, серия и номер)","original":"","size":12,"page":0,"x":304.828125,"y":167.806640625,"h":13.2890625},{"key":"","token":"QF007","width":359.05078125,"align":"start","hint":"(кем и когда выдан паспорт)","original":"","size":12,"page":0,"x":48.3046875,"y":199.306640625,"h":13.2890625},{"key":"","token":"QF008","width":125.671875,"align":"start","hint":"(код подразделения)","original":"","size":12,"page":0,"x":421.5234375,"y":199.306640625,"h":13.2890625},{"key":"","token":"QF009","width":498.890625,"align":"start","hint":"(адрес регистрации получателя)","original":"","size":12,"page":0,"x":48.3046875,"y":230.806640625,"h":13.2890625},{"key":"driverFullName","token":"QF010","width":268.46484375,"align":"start","hint":"(ФИО плательщика полностью)","original":"","size":12,"page":0,"x":48.3046875,"y":296.056640625,"h":13.2890625},{"key":"","token":"QF011","width":50.33203125,"align":"start","hint":"(пол)","original":"","size":12,"page":0,"x":330.9375,"y":296.056640625,"h":13.2890625},{"key":"","token":"QF012","width":90.609375,"align":"start","hint":"(день и месяц рождения)","original":"","size":12,"page":0,"x":395.4375,"y":285.556640625,"h":13.2890625},{"key":"birthYear","token":"QF013","width":46.98046875,"align":"start","hint":"(год)","original":"","size":12,"page":0,"x":500.21484375,"y":296.056640625,"h":13.2890625},{"key":"","token":"QF014","width":242.35546875,"align":"start","hint":"(место рождения)","original":"","size":12,"page":0,"x":48.3046875,"y":327.556640625,"h":13.2890625},{"key":"","token":"QF015","width":242.3671875,"align":"start","hint":"(код подразделения)","original":"","size":12,"page":0,"x":304.828125,"y":327.556640625,"h":13.2890625},{"key":"driverPassport","token":"QF016","width":498.890625,"align":"start","hint":"(паспорт плательщика, серия, номер, кем и когда выдан)","original":"","size":12,"page":0,"x":48.3046875,"y":359.056640625,"h":13.2890625},{"key":"","token":"QF017","width":498.890625,"align":"start","hint":"(адрес регистрации плательщика)","original":"","size":12,"page":0,"x":48.3046875,"y":390.556640625,"h":13.2890625},{"key":"accidentDate","token":"QF018","width":98.02734375,"align":"start","hint":"(дата ДТП)","original":"","size":12,"page":0,"x":48.3046875,"y":445.306640625,"h":13.2890625},{"key":"accidentTime","token":"QF019","width":98.0390625,"align":"start","hint":"(примерное время)","original":"","size":12,"page":0,"x":160.5,"y":445.306640625,"h":13.2890625},{"key":"accidentPlace","token":"QF020","width":274.48828125,"align":"start","hint":"(место ДТП)","original":"","size":12,"page":0,"x":272.70703125,"y":445.306640625,"h":13.2890625},{"key":"","token":"QF021","width":323.14453125,"align":"start","hint":"(марка и модель автомобиля потерпевшего)","original":"","size":12,"page":0,"x":48.3046875,"y":476.806640625,"h":13.2890625},{"key":"","token":"QF022","width":161.578125,"align":"start","hint":"(госномер автомобиля потерпевшего)","original":"","size":12,"page":0,"x":385.6171875,"y":476.806640625,"h":13.2890625},{"key":"","token":"QF023","width":323.14453125,"align":"start","hint":"(марка и модель автомобиля под управлением плательщика)","original":"","size":12,"page":0,"x":48.3046875,"y":508.306640625,"h":13.2890625},{"key":"driverPlate","token":"QF024","width":161.578125,"align":"start","hint":"(госномер автомобиля плательщика)","original":"","size":12,"page":0,"x":385.6171875,"y":508.306640625,"h":13.2890625},{"key":"","token":"QF025","width":145.41796875,"align":"start","hint":"(сумма цифрами, руб. и коп.)","original":"","size":12,"page":0,"x":48.3046875,"y":602.806640625,"h":13.2890625},{"key":"","token":"QF026","width":339.3046875,"align":"start","hint":"(сумма прописью, включая копейки)","original":"","size":12,"page":0,"x":207.890625,"y":602.806640625,"h":13.2890625},{"key":"","token":"QF027","width":127.55859375,"align":"start","hint":"(подпись получателя)","original":"","size":12,"page":0,"x":48.3046875,"y":689.056640625,"h":13.2890625},{"key":"","token":"QF028","width":357.1640625,"align":"start","hint":"(ФИО получателя полностью, собственноручно)","original":"","size":12,"page":0,"x":190.03125,"y":689.056640625,"h":13.2890625}],"requalify_court":[{"key":"courtName","token":"QF000","width":274.95703125,"align":"right","hint":"(наименование суда или судебного участка)","original":"","size":12,"page":0,"x":30.92193603515625,"y":32.806640625,"h":13.2890625},{"key":"courtAddress","token":"QF001","width":274.95703125,"align":"right","hint":"(адрес суда)","original":"","size":12,"page":0,"x":30.92193603515625,"y":60.556640625,"h":13.2890625},{"key":"driverFullName","token":"QF002","width":274.95703125,"align":"right","hint":"(заявитель — ФИО полностью)","original":"","size":12,"page":0,"x":30.92193603515625,"y":88.306640625,"h":13.2890625},{"key":"birthYear","token":"QF003","width":137.47265625,"align":"right","hint":"(год рождения)","original":"","size":12,"page":0,"x":305.89068603515625,"y":116.056640625,"h":13.2890625},{"key":"actualAddress","token":"QF004","width":274.95703125,"align":"right","hint":"(фактический адрес заявителя)","original":"","size":12,"page":0,"x":30.92193603515625,"y":143.806640625,"h":13.2890625},{"key":"phone","token":"QF005","width":137.47265625,"align":"right","hint":"(телефон заявителя)","original":"","size":12,"page":0,"x":305.89068603515625,"y":172.306640625,"h":13.2890625},{"key":"email","token":"QF006","width":137.47265625,"align":"right","hint":"(электронная почта заявителя)","original":"","size":12,"page":0,"x":305.89068603515625,"y":200.056640625,"h":13.2890625},{"key":"accidentPlace","token":"QF007","width":204,"align":"justify","hint":"","original":"__________________________________","size":12,"page":0,"x":83.42578125,"y":342.556640625,"h":13.2890625},{"key":"driverPlate","token":"QF008","width":96,"align":"justify","hint":"","original":"________________","size":12,"page":0,"x":368.6484375,"y":458.806640625,"h":13.2890625},{"key":"driverShort","token":"QF009","width":147.3984375,"align":"center","hint":"(фамилия и инициалы)","original":"","size":12,"page":2,"x":343.0703430175781,"y":572.056640625,"h":13.2890625}],"requalify_gibdd":[{"key":"trafficPoliceUnit","token":"QF000","width":274.95703125,"align":"right","hint":"(наименование подразделения Госавтоинспекции)","original":"","size":12,"page":0,"x":32.12896728515625,"y":28.306640625,"h":13.2890625},{"key":"trafficPoliceAddress","token":"QF001","width":274.95703125,"align":"right","hint":"(адрес подразделения)","original":"","size":12,"page":0,"x":32.12896728515625,"y":53.806640625,"h":13.2890625},{"key":"driverFullName","token":"QF002","width":274.95703125,"align":"right","hint":"(заявитель — ФИО полностью)","original":"","size":12,"page":0,"x":32.12896728515625,"y":78.556640625,"h":13.2890625},{"key":"birthYear","token":"QF003","width":137.47265625,"align":"right","hint":"(год рождения)","original":"","size":12,"page":0,"x":307.09771728515625,"y":103.306640625,"h":13.2890625},{"key":"actualAddress","token":"QF004","width":274.95703125,"align":"right","hint":"(фактический адрес заявителя)","original":"","size":12,"page":0,"x":32.12896728515625,"y":128.806640625,"h":13.2890625},{"key":"phone","token":"QF005","width":137.47265625,"align":"right","hint":"(телефон заявителя)","original":"","size":12,"page":0,"x":307.09771728515625,"y":153.556640625,"h":13.2890625},{"key":"email","token":"QF006","width":137.47265625,"align":"right","hint":"(электронная почта заявителя)","original":"","size":12,"page":0,"x":307.09771728515625,"y":178.306640625,"h":13.2890625},{"key":"accidentPlace","token":"QF007","width":192,"align":"justify","hint":"","original":"________________________________","size":12,"page":0,"x":82.96875,"y":298.306640625,"h":13.2890625},{"key":"driverPlate","token":"QF008","width":90,"align":"justify","hint":"","original":"_______________","size":12,"page":0,"x":372.57421875,"y":419.056640625,"h":13.2890625},{"key":"driverShort","token":"QF009","width":147.3984375,"align":"center","hint":"(фамилия и инициалы)","original":"","size":12,"page":0,"x":344.2773742675781,"y":780.556640625,"h":13.2890625}],"terminate_court":[{"key":"courtName","token":"QF000","width":274.95703125,"align":"right","hint":"(наименование суда или судебного участка)","original":"","size":12,"page":0,"x":30.92193603515625,"y":29.806640625,"h":13.2890625},{"key":"courtAddress","token":"QF001","width":274.95703125,"align":"right","hint":"(адрес суда)","original":"","size":12,"page":0,"x":30.92193603515625,"y":52.306640625,"h":13.2890625},{"key":"driverFullName","token":"QF002","width":274.95703125,"align":"right","hint":"(заявитель — ФИО полностью)","original":"","size":12,"page":0,"x":30.92193603515625,"y":74.806640625,"h":13.2890625},{"key":"birthYear","token":"QF003","width":137.47265625,"align":"right","hint":"(год рождения)","original":"","size":12,"page":0,"x":305.89068603515625,"y":97.306640625,"h":13.2890625},{"key":"actualAddress","token":"QF004","width":274.95703125,"align":"right","hint":"(фактический адрес заявителя)","original":"","size":12,"page":0,"x":30.92193603515625,"y":119.806640625,"h":13.2890625},{"key":"phone","token":"QF005","width":137.47265625,"align":"right","hint":"(телефон заявителя)","original":"","size":12,"page":0,"x":305.89068603515625,"y":143.056640625,"h":13.2890625},{"key":"email","token":"QF006","width":137.47265625,"align":"right","hint":"(электронная почта заявителя)","original":"","size":12,"page":0,"x":305.89068603515625,"y":165.556640625,"h":13.2890625},{"key":"caseNumber","token":"QF007","width":137.47265625,"align":"right","hint":"(номер дела, если известен)","original":"","size":12,"page":0,"x":305.89068603515625,"y":188.056640625,"h":13.2890625},{"key":"accidentPlace","token":"QF008","width":204,"align":"justify","hint":"","original":"__________________________________","size":12,"page":0,"x":83.42578125,"y":301.306640625,"h":13.2890625},{"key":"driverShort","token":"QF009","width":147.3984375,"align":"center","hint":"(фамилия и инициалы)","original":"","size":12,"page":0,"x":343.0703430175781,"y":656.056640625,"h":13.2890625}],"trace_expertise":[{"key":"courtName","token":"QF000","width":274.95703125,"align":"right","hint":"(наименование суда или судебного участка)","original":"","size":12,"page":0,"x":32.12896728515625,"y":23.806640625,"h":13.2890625},{"key":"courtAddress","token":"QF001","width":274.95703125,"align":"right","hint":"(адрес суда)","original":"","size":12,"page":0,"x":32.12896728515625,"y":45.556640625,"h":13.2890625},{"key":"driverFullName","token":"QF002","width":274.95703125,"align":"right","hint":"(заявитель — ФИО полностью)","original":"","size":12,"page":0,"x":32.12896728515625,"y":67.306640625,"h":13.2890625},{"key":"birthYear","token":"QF003","width":137.47265625,"align":"right","hint":"(год рождения)","original":"","size":12,"page":0,"x":307.09771728515625,"y":89.056640625,"h":13.2890625},{"key":"actualAddress","token":"QF004","width":274.95703125,"align":"right","hint":"(фактический адрес заявителя)","original":"","size":12,"page":0,"x":32.12896728515625,"y":110.806640625,"h":13.2890625},{"key":"phone","token":"QF005","width":137.47265625,"align":"right","hint":"(телефон заявителя)","original":"","size":12,"page":0,"x":307.09771728515625,"y":132.556640625,"h":13.2890625},{"key":"email","token":"QF006","width":137.47265625,"align":"right","hint":"(электронная почта заявителя)","original":"","size":12,"page":0,"x":307.09771728515625,"y":154.306640625,"h":13.2890625},{"key":"","token":"QF007","width":137.47265625,"align":"right","hint":"(номер дела, если известен)","original":"","size":12,"page":0,"x":307.09771728515625,"y":176.056640625,"h":13.2890625},{"key":"accidentPlace","token":"QF008","width":240,"align":"justify","hint":"","original":"________________________________________","size":12,"page":0,"x":82.96875,"y":272.056640625,"h":13.2890625},{"key":"driverPlate","token":"QF009","width":96,"align":"justify","hint":"","original":"________________","size":12,"page":0,"x":202.171875,"y":328.306640625,"h":13.2890625},{"key":"driverShort","token":"QF010","width":96.375,"align":"right","hint":"","original":"","size":12,"page":0,"x":382.95318603515625,"y":677.806640625,"h":13.2890625}],"victim_requalify_gibdd":[{"key":"courtName","token":"QF000","width":240,"align":"right","hint":"","original":"________________________________________","size":12,"page":0,"x":100.53131103515625,"y":32.056640625,"h":13.2890625},{"key":"courtAddress","token":"QF001","width":240,"align":"right","hint":"","original":"________________________________________","size":12,"page":0,"x":97.53131103515625,"y":46.306640625,"h":13.2890625},{"key":"driverGen","token":"QF002","width":180,"align":"right","hint":"","original":"______________________________","size":12,"page":0,"x":220.53131103515625,"y":74.806640625,"h":13.2890625},{"key":"victimGen","token":"QF003","width":192,"align":"right","hint":"","original":"________________________________","size":12,"page":0,"x":196.53131103515625,"y":102.556640625,"h":13.2890625},{"key":"driverShortGen","token":"QF004","width":102,"align":"center","hint":"","original":"_________________","size":12,"page":0,"x":297.8711242675781,"y":188.056640625,"h":13.2890625},{"key":"driverGen","token":"QF005","width":180,"align":"justify","hint":"","original":"______________________________","size":12,"page":0,"x":83.73046875,"y":223.306640625,"h":13.2890625},{"key":"accidentDate","token":"QF006","width":78,"align":"justify","hint":"","original":"_____________","size":12,"page":0,"x":255.41015625,"y":250.306640625,"h":13.2890625},{"key":"accidentTime","token":"QF007","width":48,"align":"justify","hint":"","original":"________","size":12,"page":0,"x":371.23828125,"y":250.306640625,"h":13.2890625},{"key":"accidentPlace","token":"QF008","width":156,"align":"justify","hint":"","original":"__________________________","size":12,"page":0,"x":423.6328125,"y":250.306640625,"h":13.2890625},{"key":"driverFullName","token":"QF009","width":180,"align":"justify","hint":"","original":"______________________________","size":12,"page":0,"x":257.94140625,"y":308.806640625,"h":13.2890625},{"key":"driverShortDat","token":"QF010","width":102,"align":"justify","hint":"","original":"_________________","size":12,"page":0,"x":181.72265625,"y":408.556640625,"h":13.2890625},{"key":"driverShortGen","token":"QF011","width":102,"align":"justify","hint":"","original":"_________________","size":12,"page":0,"x":83.73046875,"y":462.556640625,"h":13.2890625},{"key":"driverGen","token":"QF012","width":180,"align":"justify","hint":"","original":"______________________________","size":12,"page":0,"x":286.5703125,"y":514.306640625,"h":13.2890625},{"key":"driverDat","token":"QF013","width":180,"align":"justify","hint":"","original":"______________________________","size":12,"page":0,"x":301.69921875,"y":586.306640625,"h":13.2890625},{"key":"victimShort","token":"QF014","width":90,"align":"start","hint":"","original":"_______________","size":12,"page":0,"x":450.85546875,"y":633.556640625,"h":13.2890625}]}
+{
+ "art29_court": [
+  {
+   "key": "courtName",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 54.5236000000001,
+   "align": "right"
+  },
+  {
+   "key": "courtAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 82.87009999999998,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 111.21650000000011,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 139.563,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 167.90945,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 196.2559,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 224.6023600000001,
+   "align": "right"
+  },
+  {
+   "key": "caseNumber",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 252.94882000000007,
+   "align": "right"
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "inline",
+   "page": 0,
+   "x": 54.18898,
+   "width": 204.0,
+   "top": 356.37724360000004,
+   "bottom": 368.37724360000004,
+   "baseline": 365.7772436,
+   "size": 12.0
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 1,
+   "x": 402.18898,
+   "width": 138.8976,
+   "baseline": 200.5158,
+   "align": "center"
+  }
+ ],
+ "attach_court": [
+  {
+   "key": "courtName",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 52.5,
+   "align": "right"
+  },
+  {
+   "key": "courtAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 88.5,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 124.5,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 160.5,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 417.0,
+   "width": 130.0,
+   "baseline": 196.5,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 417.0,
+   "width": 130.0,
+   "baseline": 232.5,
+   "align": "right"
+  }
+ ],
+ "court_familiarize": [
+  {
+   "key": "courtName",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 36.5,
+   "align": "right"
+  },
+  {
+   "key": "courtAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 64.5,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 92.5,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 418.0,
+   "width": 130.0,
+   "baseline": 120.5,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 148.5,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 418.0,
+   "width": 130.0,
+   "baseline": 176.5,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 418.0,
+   "width": 130.0,
+   "baseline": 204.5,
+   "align": "right"
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 0,
+   "x": 382.0,
+   "width": 166.0,
+   "baseline": 659.5,
+   "align": "right"
+  }
+ ],
+ "gibdd_familiarize": [
+  {
+   "key": "trafficPoliceUnit",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 34.5,
+   "align": "right"
+  },
+  {
+   "key": "trafficPoliceAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 62.5,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 90.5,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 118.5,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 146.5,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 174.5,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 202.5,
+   "align": "right"
+  },
+  {
+   "key": "accidentDate",
+   "kind": "inline",
+   "page": 0,
+   "x": 324.79687279999996,
+   "width": 96.0,
+   "top": 307.5898436,
+   "bottom": 319.5898436,
+   "baseline": 316.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "accidentTime",
+   "kind": "inline",
+   "page": 0,
+   "x": 47.0,
+   "width": 60.0,
+   "top": 322.5898436,
+   "bottom": 334.5898436,
+   "baseline": 331.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "inline",
+   "page": 0,
+   "x": 176.18310620000003,
+   "width": 270.0,
+   "top": 322.5898436,
+   "bottom": 334.5898436,
+   "baseline": 331.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "driverPlate",
+   "kind": "inline",
+   "page": 0,
+   "x": 243.92187080000002,
+   "width": 120.0,
+   "top": 337.5898436,
+   "bottom": 349.5898436,
+   "baseline": 346.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 0,
+   "x": 395.0,
+   "width": 153.0,
+   "baseline": 693.5,
+   "align": "center"
+  }
+ ],
+ "postpone_court": [
+  {
+   "key": "courtName",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 36.5,
+   "align": "right"
+  },
+  {
+   "key": "courtAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 64.5,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 92.5,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 418.0,
+   "width": 130.0,
+   "baseline": 120.5,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 288.0,
+   "width": 260.0,
+   "baseline": 148.5,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 418.0,
+   "width": 130.0,
+   "baseline": 176.5,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 418.0,
+   "width": 130.0,
+   "baseline": 204.5,
+   "align": "right"
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 0,
+   "x": 382.0,
+   "width": 166.0,
+   "baseline": 629.7,
+   "align": "right"
+  }
+ ],
+ "receipt": [
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 248.63780000000003,
+   "baseline": 86.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 303.6378,
+   "width": 248.63780000000003,
+   "baseline": 86.5,
+   "align": "left"
+  },
+  {
+   "key": "victimFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 318.2135,
+   "baseline": 145.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 373.2135,
+   "width": 59.664999999999964,
+   "baseline": 145.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 444.8785,
+   "width": 107.39710000000008,
+   "baseline": 145.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 248.63780000000003,
+   "baseline": 181.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 303.6378,
+   "width": 248.63780000000003,
+   "baseline": 181.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 368.3523,
+   "baseline": 217.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 423.3523,
+   "width": 128.92330000000004,
+   "baseline": 217.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 509.27560000000005,
+   "baseline": 253.5,
+   "align": "left"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 278.3974,
+   "baseline": 312.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 333.3974,
+   "width": 52.1995,
+   "baseline": 312.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 397.5969,
+   "width": 93.95909999999998,
+   "baseline": 312.5,
+   "align": "left"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 503.556,
+   "width": 48.71960000000007,
+   "baseline": 312.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 248.63780000000003,
+   "baseline": 348.50000000000006,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 303.6378,
+   "width": 248.63780000000003,
+   "baseline": 348.50000000000006,
+   "align": "left"
+  },
+  {
+   "key": "driverPassport",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 509.27560000000005,
+   "baseline": 384.50000000000006,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 509.27560000000005,
+   "baseline": 420.50000000000006,
+   "align": "left"
+  },
+  {
+   "key": "accidentDate",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 101.09909999999999,
+   "baseline": 479.50000000000006,
+   "align": "left"
+  },
+  {
+   "key": "accidentTime",
+   "kind": "line",
+   "page": 0,
+   "x": 156.0991,
+   "width": 101.09909999999999,
+   "baseline": 479.50000000000006,
+   "align": "left"
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "line",
+   "page": 0,
+   "x": 269.1982,
+   "width": 283.07740000000007,
+   "baseline": 479.50000000000006,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 331.5171,
+   "baseline": 515.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 386.5171,
+   "width": 165.75850000000003,
+   "baseline": 515.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 331.5171,
+   "baseline": 551.5,
+   "align": "left"
+  },
+  {
+   "key": "driverPlate",
+   "kind": "line",
+   "page": 0,
+   "x": 386.5171,
+   "width": 165.75850000000003,
+   "baseline": 551.5,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 149.1827,
+   "baseline": 642.9000000000001,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 204.1827,
+   "width": 348.09290000000004,
+   "baseline": 642.9000000000001,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 43.0,
+   "width": 130.862,
+   "baseline": 748.7000400000001,
+   "align": "left"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 185.862,
+   "width": 366.4136000000001,
+   "baseline": 748.7000400000001,
+   "align": "left"
+  }
+ ],
+ "requalify_court": [
+  {
+   "key": "courtName",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 33.389999999999986,
+   "align": "right"
+  },
+  {
+   "key": "courtAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 58.389999999999986,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 83.38999999999999,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 417.0,
+   "width": 130.0,
+   "baseline": 108.38999999999999,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 287.0,
+   "width": 260.0,
+   "baseline": 133.39,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 417.0,
+   "width": 130.0,
+   "baseline": 158.39,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 417.0,
+   "width": 130.0,
+   "baseline": 208.39,
+   "align": "right"
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "inline",
+   "page": 0,
+   "x": 48.0,
+   "width": 204.0,
+   "top": 313.87984359999996,
+   "bottom": 325.87984359999996,
+   "baseline": 323.27984359999994,
+   "size": 12.0
+  },
+  {
+   "key": "driverPlate",
+   "kind": "inline",
+   "page": 0,
+   "x": 333.3211472,
+   "width": 96.0,
+   "top": 417.0798436,
+   "bottom": 429.0798436,
+   "baseline": 426.4798436,
+   "size": 12.0
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 1,
+   "x": 387.0,
+   "width": 160.0,
+   "baseline": 589.5899999999999,
+   "align": "center"
+  }
+ ],
+ "requalify_gibdd": [
+  {
+   "key": "trafficPoliceUnit",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 26.389999999999986,
+   "align": "right"
+  },
+  {
+   "key": "trafficPoliceAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 47.389999999999986,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 68.38999999999999,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 89.38999999999999,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 110.38999999999999,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 152.39,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 173.39,
+   "align": "right"
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "inline",
+   "page": 0,
+   "x": 47.0,
+   "width": 192.0,
+   "top": 252.0798435999999,
+   "bottom": 264.0798435999999,
+   "baseline": 261.47984359999987,
+   "size": 12.0
+  },
+  {
+   "key": "driverPlate",
+   "kind": "inline",
+   "page": 0,
+   "x": 336.8925752,
+   "width": 90.0,
+   "top": 353.2798436,
+   "bottom": 365.2798436,
+   "baseline": 362.67984359999997,
+   "size": 12.0
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 0,
+   "x": 387.0,
+   "width": 161.0,
+   "baseline": 684.79,
+   "align": "center"
+  }
+ ],
+ "terminate_court": [
+  {
+   "key": "courtName",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 48.854400000000055,
+   "align": "right"
+  },
+  {
+   "key": "courtAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 71.53150000000005,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 94.20870000000002,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 116.8859000000001,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 266.12598,
+   "width": 274.9606,
+   "baseline": 139.56302000000005,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 162.2401900000001,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 184.91735000000006,
+   "align": "right"
+  },
+  {
+   "key": "caseNumber",
+   "kind": "line",
+   "page": 0,
+   "x": 403.60628,
+   "width": 137.4803,
+   "baseline": 207.5945200000001,
+   "align": "right"
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "inline",
+   "page": 0,
+   "x": 54.18898,
+   "width": 204.0,
+   "top": 309.02294359999996,
+   "bottom": 321.02294359999996,
+   "baseline": 318.42294359999994,
+   "size": 12.0
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 0,
+   "x": 402.18898,
+   "width": 138.8976,
+   "baseline": 650.7331,
+   "align": "center"
+  }
+ ],
+ "trace_expertise": [
+  {
+   "key": "courtName",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 22.5,
+   "align": "right"
+  },
+  {
+   "key": "courtAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 45.5,
+   "align": "right"
+  },
+  {
+   "key": "driverFullName",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 68.5,
+   "align": "right"
+  },
+  {
+   "key": "birthYear",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 91.5,
+   "align": "right"
+  },
+  {
+   "key": "actualAddress",
+   "kind": "line",
+   "page": 0,
+   "x": 272.0,
+   "width": 276.0,
+   "baseline": 114.5,
+   "align": "right"
+  },
+  {
+   "key": "phone",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 137.5,
+   "align": "right"
+  },
+  {
+   "key": "email",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 160.5,
+   "align": "right"
+  },
+  {
+   "key": "",
+   "kind": "line",
+   "page": 0,
+   "x": 410.0,
+   "width": 138.0,
+   "baseline": 183.5,
+   "align": "right"
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "inline",
+   "page": 0,
+   "x": 47.0,
+   "width": 498.0,
+   "top": 279.7919999999999,
+   "bottom": 291.7919999999999,
+   "baseline": 289.1919999999999,
+   "size": 12.0
+  },
+  {
+   "key": "driverPlate",
+   "kind": "inline",
+   "page": 0,
+   "x": 166.05200000000002,
+   "width": 96.0,
+   "top": 323.5898436,
+   "bottom": 335.58984359999994,
+   "baseline": 332.9898435999999,
+   "size": 11.999999999999943
+  },
+  {
+   "key": "driverShort",
+   "kind": "line",
+   "page": 0,
+   "x": 47.0,
+   "width": 501.0,
+   "baseline": 390.7,
+   "align": "right"
+  }
+ ],
+ "victim_requalify_gibdd": [
+  {
+   "key": "courtName",
+   "kind": "inline",
+   "page": 0,
+   "x": 307.28,
+   "width": 240.0,
+   "top": 32.589843599999995,
+   "bottom": 44.589843599999995,
+   "baseline": 41.98984359999999,
+   "size": 12.0
+  },
+  {
+   "key": "courtAddress",
+   "kind": "inline",
+   "page": 0,
+   "x": 304.28,
+   "width": 240.0,
+   "top": 50.589843599999995,
+   "bottom": 62.589843599999995,
+   "baseline": 59.98984359999999,
+   "size": 12.0
+  },
+  {
+   "key": "driverGen",
+   "kind": "inline",
+   "page": 0,
+   "x": 367.2799604,
+   "width": 179.99999999999994,
+   "top": 86.5898436,
+   "bottom": 98.5898436,
+   "baseline": 95.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "victimGen",
+   "kind": "inline",
+   "page": 0,
+   "x": 355.28,
+   "width": 192.0,
+   "top": 122.5898436,
+   "bottom": 134.5898436,
+   "baseline": 131.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "driverShortGen",
+   "kind": "inline",
+   "page": 0,
+   "x": 332.13704640000003,
+   "width": 101.99999999999994,
+   "top": 227.5898436,
+   "bottom": 239.5898436,
+   "baseline": 236.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "driverGen",
+   "kind": "inline",
+   "page": 0,
+   "x": 48.0,
+   "width": 180.0,
+   "top": 272.9898436,
+   "bottom": 284.9898436,
+   "baseline": 282.38984359999995,
+   "size": 12.0
+  },
+  {
+   "key": "accidentDate",
+   "kind": "inline",
+   "page": 0,
+   "x": 219.48035799999997,
+   "width": 78.0,
+   "top": 287.38984359999995,
+   "bottom": 299.38984359999995,
+   "baseline": 296.7898435999999,
+   "size": 12.0
+  },
+  {
+   "key": "accidentTime",
+   "kind": "inline",
+   "page": 0,
+   "x": 335.9529043999999,
+   "width": 48.0,
+   "top": 287.38984359999995,
+   "bottom": 299.38984359999995,
+   "baseline": 296.7898435999999,
+   "size": 12.0
+  },
+  {
+   "key": "accidentPlace",
+   "kind": "inline",
+   "page": 0,
+   "x": 388.2799983999999,
+   "width": 155.99999999999994,
+   "top": 287.38984359999995,
+   "bottom": 299.38984359999995,
+   "baseline": 296.7898435999999,
+   "size": 12.0
+  },
+  {
+   "key": "driverFullName",
+   "kind": "inline",
+   "page": 0,
+   "x": 222.45460880000005,
+   "width": 179.99999999999997,
+   "top": 335.5898436,
+   "bottom": 347.5898436,
+   "baseline": 344.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "driverShortDat",
+   "kind": "inline",
+   "page": 0,
+   "x": 145.98438419999997,
+   "width": 102.0,
+   "top": 426.9898436,
+   "bottom": 438.9898436,
+   "baseline": 436.38984359999995,
+   "size": 12.0
+  },
+  {
+   "key": "driverShortGen",
+   "kind": "inline",
+   "page": 0,
+   "x": 48.0,
+   "width": 102.0,
+   "top": 470.1898436,
+   "bottom": 482.1898436,
+   "baseline": 479.5898436,
+   "size": 12.0
+  },
+  {
+   "key": "driverGen",
+   "kind": "inline",
+   "page": 0,
+   "x": 251.27720880000004,
+   "width": 180.0,
+   "top": 509.58984359999994,
+   "bottom": 521.5898436,
+   "baseline": 518.9898436,
+   "size": 12.0
+  },
+  {
+   "key": "driverDat",
+   "kind": "inline",
+   "page": 0,
+   "x": 266.17218360000004,
+   "width": 179.99999999999994,
+   "top": 572.1898436,
+   "bottom": 584.1898436,
+   "baseline": 581.5898436,
+   "size": 12.0
+  },
+  {
+   "key": "victimShort",
+   "kind": "inline",
+   "page": 0,
+   "x": 450.945984,
+   "width": 89.99999999999994,
+   "top": 607.5898436,
+   "bottom": 619.5898436,
+   "baseline": 616.9898436,
+   "size": 12.0
+  }
+ ]
+}
