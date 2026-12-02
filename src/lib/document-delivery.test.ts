@@ -9,12 +9,13 @@ describe("выдача оплаченных документов", () => {
     expect(d.materials).toEqual(MATERIAL_IDS);
   });
   it("отдельная покупка даёт только купленный шаблон", () => {
-    const [first, second] = TEMPLATE_IDS;
+    const first = TEMPLATE_IDS[0]!;
+    const second = TEMPLATE_IDS[1]!;
     const d = deliveryFor({ mode: "single" as never, docs: [first] });
     expect(d.templates).toEqual([first]);
     expect(canDownload([{ mode: "single" as never, docs: [first] }], second)).toBe(false);
   });
   it("без покупки скачать нельзя", () => {
-    expect(canDownload([], TEMPLATE_IDS[0])).toBe(false);
+    expect(canDownload([], TEMPLATE_IDS[0]!)).toBe(false);
   });
 });
