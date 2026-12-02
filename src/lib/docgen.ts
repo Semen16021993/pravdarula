@@ -154,7 +154,7 @@ export async function download(doc: Document | Promise<Document>, name: string) 
   saveBlob(await Packer.toBlob(await doc), fileName(name, ".docx"));
 }
 
-type FieldLayout = { key: string; page: number; x: number; y: number; h: number; width: number; align: string; hint: string; size: number };
+type FieldLayout = { key: string; kind: string; page: number; x: number; width: number; baseline: number; align?: string; top?: number; bottom?: number; size?: number };
 
 /** Original vector PDF + explicit values: original legal text and page count are preserved. */
 export async function buildPdfBytes(id: string, f: FormData, suppliedAsset?: DocumentAsset): Promise<Uint8Array> {
@@ -168,31 +168,29 @@ export async function buildPdfBytes(id: string, f: FormData, suppliedAsset?: Doc
   if (!response.ok) throw new Error("Не удалось загрузить шрифт документа.");
   const font = await pdf.embedFont(await response.arrayBuffer(), { subset: true });
   const values = documentFields(f);
-  const fields = (layouts as Record<string, FieldLayout[]>)[id] ?? [];
+  const fields = (layouts as unknown as Record<string, FieldLayout[]>)[id] ?? [];
   const overflow: { label: string; value: string }[] = [];
   for (const field of fields) {
-    const page = pdf.getPage(Math.min(field.page, pdf.getPageCount() - 1));
     const value = values[field.key];
-    const size = 12;
-    const width = Math.max(field.width, 30);
-    if (value) {
-      // Never paint over adjacent text or shrink long addresses into unreadable print.
-      let text = value;
-      if (font.widthOfTextAtSize(value, 9) > width) {
-        let entry = overflow.findIndex((item) => item.value === value && item.label === (FIELD_HINTS[field.key] ?? field.key));
-        if (entry < 0) { entry = overflow.length; overflow.push({ label: FIELD_HINTS[field.key] ?? field.key, value }); }
-        text = `См. дополнение ${entry + 1}`;
-      }
-      const fitted = Math.min(size, width / font.widthOfTextAtSize(text, 1));
-      page.drawRectangle({ x: field.x, y: page.getHeight() - field.y - field.h + 1, width, height: field.h - 1, color: rgb(1, 1, 1) });
-      const x = field.align === "right" ? field.x + width - font.widthOfTextAtSize(text, fitted) : field.align === "center" ? field.x + (width - font.widthOfTextAtSize(text, fitted)) / 2 : field.x;
-      page.drawText(text, { x, y: page.getHeight() - field.y - 11, size: fitted, font });
-    } else if (field.key && !field.hint) {
-      const hint = FIELD_HINTS[field.key];
-      if (hint) {
-        const text = `(${hint})`; const hintSize = Math.min(7, width / font.widthOfTextAtSize(text, 1));
-        page.drawText(text, { x: field.x, y: page.getHeight() - field.y - field.h - 5, size: hintSize, font });
-      }
+    if (!value) continue; // empty: original line and printed hint stay for handwriting
+    const page = pdf.getPage(Math.min(field.page, pdf.getPageCount() - 1));
+    const H = page.getHeight();
+    let text = value;
+    let size = Math.min(12, field.width / font.widthOfTextAtSize(text, 1));
+    if (size < 8) {
+      const label = FIELD_HINTS[field.key] ?? field.key;
+      let entry = overflow.findIndex((item) => item.value === value && item.label === label);
+      if (entry < 0) { entry = overflow.length; overflow.push({ label, value }); }
+      text = `См. дополнение ${entry + 1}`;
+      size = Math.min(12, field.width / font.widthOfTextAtSize(text, 1));
+    }
+    const w = font.widthOfTextAtSize(text, size);
+    if (field.kind === "inline" && field.top !== undefined && field.bottom !== undefined) {
+      page.drawRectangle({ x: field.x - 0.5, y: H - field.bottom - 0.5, width: field.width + 1, height: field.bottom - field.top + 1, color: rgb(1, 1, 1) });
+      page.drawText(text, { x: field.x + (field.width - w) / 2, y: H - field.baseline, size, font });
+    } else {
+      const x = field.align === "right" ? field.x + field.width - w : field.align === "center" ? field.x + (field.width - w) / 2 : field.x;
+      page.drawText(text, { x, y: H - field.baseline, size, font });
     }
   }
   if (overflow.length) {
