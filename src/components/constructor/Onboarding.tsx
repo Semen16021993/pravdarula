@@ -54,9 +54,9 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
   return (
     <div className="app-shell onboarding-shell min-h-svh">
       <header className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-4 py-4 sm:flex sm:justify-between sm:px-8 sm:py-5">
-        <div className="min-w-0 leading-tight">
+        <div className="flex min-w-0 flex-col items-start gap-2 leading-tight sm:flex-row sm:items-center sm:gap-5">
           <BrandLogo />
-          <span className="text-xs text-muted-foreground">ст. 12.27 ч. 2 КоАП РФ</span>
+          <span className="whitespace-nowrap text-xs text-muted-foreground sm:border-l sm:border-border sm:py-2 sm:pl-5">ст. 12.27 ч. 2 КоАП РФ</span>
         </div>
         <span className="shrink-0 text-sm text-muted-foreground" aria-label={`Шаг ${step + 1} из 3`}>0{step + 1} / 03</span>
       </header>

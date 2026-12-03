@@ -61,7 +61,7 @@ export function Login() {
     <div className="app-shell flex min-h-svh items-center justify-center px-4 py-6 sm:py-10">
       <div className="panel w-full max-w-md">
         <BrandLogo />
-        <span className="text-xs text-muted-foreground">личный кабинет · ст. 12.27 ч. 2</span>
+        <span className="mt-3 block text-xs text-muted-foreground">личный кабинет · ст. 12.27 ч. 2</span>
         {!sent ? (
           <form onSubmit={send} className="mt-6">
             <h1 className="text-2xl font-bold">Вход в личный кабинет</h1>

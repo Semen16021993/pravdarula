@@ -152,6 +152,13 @@
 
 .onboarding-enter { animation: onboarding-enter 240ms ease-out; }
 
+.brand-logo {
+  aspect-ratio: 743 / 328;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: left center;
+}
+
 .document-card { min-width: 0; perspective: 1200px; container-type: inline-size; }
 .document-card-turn { position: relative; transform-style: preserve-3d; transition: transform 360ms ease; }
 .document-card[data-flipped="true"] .document-card-turn { transform: rotateY(180deg); }
