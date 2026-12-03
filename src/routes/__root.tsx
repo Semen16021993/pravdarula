@@ -8,7 +8,8 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { initializeMetrika } from "@/lib/metrika";
 
 import appCss from "../styles.css?url";
 
@@ -111,6 +112,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => { initializeMetrika(); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
