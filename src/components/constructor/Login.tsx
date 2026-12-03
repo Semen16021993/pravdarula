@@ -65,8 +65,7 @@ export function Login() {
           <form onSubmit={send} className="mt-6">
             <h1 className="text-2xl font-bold">Вход в личный кабинет</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Здесь хранятся ваша анкета и купленные документы — их можно скачать заново в любой
-              момент или докупить новые.
+              Скачай полный комплект документов по 12.27 в суд для сохранения водительских прав.
             </p>
             <Label htmlFor="email" className="mt-5 block font-bold text-heading">
               Электронная почта
