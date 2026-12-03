@@ -19,7 +19,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Заявление об ознакомлении с материалами дела в ГИБДД",
     purpose: "Чтобы не давать лукавых показаний, противоречащих реальной доказательной базе.",
     kind: "template",
-    price: 990,
+    price: 890,
     addressee: "gibdd",
   },
   receipt: {
@@ -27,7 +27,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Расписка о получении денег в счёт компенсации вреда",
     purpose: "Фиксирует возмещение ущерба и отсутствие претензий со стороны потерпевшего. Данные потерпевшего вписываются от руки.",
     kind: "template",
-    price: 790,
+    price: 690,
     addressee: "none",
   },
   victim_requalify_gibdd: {
@@ -35,7 +35,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Заявление потерпевшего о переквалификации на ч. 1 ст. 12.27",
     purpose: "Подписывает потерпевший — способствует назначению штрафа вместо лишения ВУ.",
     kind: "template",
-    price: 1290,
+    price: 1090,
     addressee: "gibdd",
   },
   requalify_gibdd: {
@@ -43,7 +43,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Ходатайство о квалификации действий по части 1 статьи 12.27 КоАП РФ",
     purpose: "Просьба к ГИБДД квалифицировать действия по более мягкой части статьи и ограничиться штрафом.",
     kind: "template",
-    price: 1290,
+    price: 1090,
     addressee: "gibdd",
   },
   postpone_court: {
@@ -51,7 +51,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Ходатайство об отложении судебного заседания",
     purpose: "Даёт время подготовиться к суду и ознакомиться с делом.",
     kind: "template",
-    price: 990,
+    price: 890,
     addressee: "court",
   },
   objections_kit: {
@@ -59,7 +59,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Комплект для письменных возражений",
     purpose: "Возражение - ключевой документ, необходимый для описания вашей позиции в суде и защиты. Образцы возражений, библиотека самых готовых формулировок и рекомендации по составлению.",
     kind: "kit",
-    price: 2490,
+    price: 2190,
     addressee: "court",
   },
   speech_kit: {
@@ -67,7 +67,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Комплект для речи в суде",
     purpose: "Библиотека примеров успешных выступлений по 12.27 ч.2 и ключевые принципы подготовки речи.",
     kind: "kit",
-    price: 1990,
+    price: 1790,
     addressee: "court",
   },
   art29_court: {
@@ -75,7 +75,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Ходатайство о применении ст. 2.9 КоАП (малозначительность)",
     purpose: "Оформление освобождения от ответственности из-за малозначительности.",
     kind: "template",
-    price: 1290,
+    price: 1090,
     addressee: "court",
   },
   requalify_court: {
@@ -83,7 +83,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Ходатайство о переквалификации на ч. 1 ст. 12.27 (суд)",
     purpose: "Оформление переквалификации действий по более мягкой части статьи. Назначение штрафа.",
     kind: "template",
-    price: 1290,
+    price: 1090,
     addressee: "court",
   },
   terminate_court: {
@@ -91,7 +91,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Ходатайство о прекращении производства (нет состава)",
     purpose: "Оформление прекращения дела в связи с отсутствием состава правонарушения.",
     kind: "template",
-    price: 1490,
+    price: 1290,
     addressee: "court",
   },
   trace_expertise: {
@@ -99,7 +99,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Ходатайство о назначении трасологической экспертизы",
     purpose: "Проверка, было ли вообще соприкосновение автомобилей.",
     kind: "template",
-    price: 1490,
+    price: 1290,
     addressee: "court",
   },
   court_familiarize: {
@@ -107,7 +107,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Заявление об ознакомлении с материалами дела в суде",
     purpose: "Если в ГИБДД на предыдущих стадиях не удалось ознакомиться с материалами. Чтобы изучить протокол, схему и объяснения до заседания.",
     kind: "template",
-    price: 990,
+    price: 890,
     addressee: "court",
   },
   attach_court: {
@@ -115,7 +115,7 @@ export const DOCS: Record<string, CatalogDoc> = {
     title: "Ходатайство о приобщении документов к материалам дела",
     purpose: "Чтобы суд официально принял и учёл ваши документы: ходатайства, расписку, заявление потерпевшего, характеристики, фото, экспертизы.",
     kind: "template",
-    price: 790,
+    price: 690,
     addressee: "court",
   },
 };
@@ -145,8 +145,8 @@ export function cartTotal(ids: string[]): number {
   return ids.reduce((s, id) => s + (DOCS[id]?.price ?? 0), 0);
 }
 
-// Демонстрационные цены комплекса по стадиям.
-export const COMPLEX_PRICE: Record<Stage, number> = { 1: 3990, 2: 4490, 3: 7990 };
+// Цены комплекса по стадиям заданы владельцем; цены отдельных документов выведены из них (≈ на 30% дороже доли в комплексе).
+export const COMPLEX_PRICE: Record<Stage, number> = { 1: 9990, 2: 8990, 3: 7990 };
 
 export interface RoadmapStep {
   title: string;

@@ -19,7 +19,7 @@ describe("каталог", () => {
     expect(STAGE_DOCS[3]).toContain("attach_court");
   });
   it("корзина суммирует цены", () => {
-    expect(cartTotal(["gibdd_familiarize", "receipt"])).toBe(990 + 790);
+    expect(cartTotal(["gibdd_familiarize", "receipt"])).toBe(890 + 690);
   });
   it("комплекс покрывает стадии от текущей до конца", () => {
     expect(roadmapFrom(1).map((g) => g.stage)).toEqual([1, 2, 3]);
@@ -35,12 +35,13 @@ describe("каталог", () => {
 import { priceOrder } from "./catalog";
 describe("priceOrder", () => {
   it("комплекс стоит цену стадии", () => {
-    expect(priceOrder("complex", 1, []).amount).toBe(3990);
+    expect(priceOrder("complex", 1, []).amount).toBe(9990);
+    expect(priceOrder("complex", 2, []).amount).toBe(8990);
     expect(priceOrder("complex", 3, ["x"]).amount).toBe(7990);
   });
   it("отбрасывает чужие и повторные документы", () => {
     const r = priceOrder("single", 1, ["gibdd_familiarize", "gibdd_familiarize", "fake"]);
     expect(r.docs).toEqual(["gibdd_familiarize"]);
-    expect(r.amount).toBe(990);
+    expect(r.amount).toBe(890);
   });
 });
