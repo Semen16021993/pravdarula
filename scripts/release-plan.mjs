@@ -94,13 +94,22 @@ export function fileManifest(root) {
   return files;
 }
 
+// Lovable's asset proxy only answers on Lovable hosting; on Yandex these paths 404.
+const LOVABLE_ASSET = /__l5e\/assets-v1\/[0-9a-f-]+\/([^"'`\s\\)]+)/g;
+
 export function assertProductionAssets(root) {
   const forbidden = ['preview-demo-user', 'demo@example.test', 'pravo-rulya-preview-cabinet-v1', 'demo-complex', 'ivanov@example.ru'];
   const files = fileManifest(root);
+  const names = Object.keys(files).map(p => p.split('/').pop());
   for (const path of Object.keys(files)) {
     if (!/\.(js|html|json|map)$/.test(path)) continue;
     const content = readFileSync(join(root, path), 'utf8');
     for (const marker of forbidden) if (content.includes(marker)) throw new Error(`Production contains demo marker ${marker} in ${path}`);
+    for (const match of content.matchAll(LOVABLE_ASSET)) {
+      const name = match[1], base = name.replace(/\.[^.]+$/, ''), ext = name.slice(base.length);
+      const pattern = new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-[A-Za-z0-9_-]{4,}${ext.replace('.', '\\.')}$`);
+      if (!names.some(n => n === name || pattern.test(n))) throw new Error(`Production asset ${name} is only served by the Lovable asset host in ${path}; bundle it into the build instead`);
+    }
   }
   return files;
 }

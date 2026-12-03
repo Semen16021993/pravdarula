@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planChanges, parseGitPaths, backendDependencies, backendEndpoints, assertSourceBoundary } from './release-plan.mjs';
+import { planChanges, parseGitPaths, backendDependencies, backendEndpoints, assertSourceBoundary, assertProductionAssets } from './release-plan.mjs';
 import { parse } from 'yaml';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { assertEndpoints } from './release-safety.mjs';
 
 test('interface-only changes do not deploy Cloud Function or Gateway', () => {
@@ -56,3 +58,13 @@ test('every actual Yandex handler endpoint, including POST form alias, has a Gat
 test('multiline literal API conditions are analyzed without missing methods', () => assert.deepEqual(backendEndpoints('if (\n method === "POST" &&\n path === "/api/new"\n) {}'), ['POST /api/new']));
 test('computed API paths require review instead of silently omitting endpoint', () => assert.throws(() => backendEndpoints('if (method === "POST" && path.startsWith("/api/new")) {}'), /Nonliteral/));
 test('a new server function under an ordinary frontend filename cannot silently deploy as a static asset', () => assert.throws(() => assertSourceBoundary(['src/lib/new-rule.ts'], () => 'import { createServerFn as backend } from "@tanstack/react-start";'), /cannot be deployed/));
+test('a built file pointing at the Lovable-only asset host blocks the release', () => {
+  const root = mkdtempSync(join(tmpdir(), 'prod-assets-'));
+  try {
+    mkdirSync(join(root, 'assets'), { recursive: true });
+    writeFileSync(join(root, 'index.html'), '<img src="/__l5e/assets-v1/634c7ddd-797b-4ffd-9e62-c8c3c4487247/pravdarula-brand.png">');
+    assert.throws(() => assertProductionAssets(root), /only served by the Lovable asset host/);
+    writeFileSync(join(root, 'assets', 'pravdarula-brand-yyzO2QMw.png'), 'png');
+    assert.ok(assertProductionAssets(root));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
