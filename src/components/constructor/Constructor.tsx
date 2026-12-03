@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Download, FileText, FolderDown, FolderOpen, Loader2, Lock, LogOut, Map, ShoppingCart, X } from "lucide-react";
-import { loadCabinet, saveForm, type Purchase } from "@/lib/cabinet";
+import { loadCabinet, recordConsent, saveForm, type Purchase } from "@/lib/cabinet";
+import { CONSENT_VERSION, POLICY_VERSION, consentText, policyText } from "@/lib/legal";
+import { LegalDialog } from "./LegalDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -178,7 +180,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
         )}
         {s.step === "mode" && <ModeStep onPick={(mode) => set({ mode, step: "stage", ...(mode === "single" && !s.stage ? { stage: 1 as Stage, hasMaterials: null } : {}) })} />}
         {s.step === "stage" && <StageStep s={s} set={set} />}
-        {s.step === "form" && <FormStep s={s} set={set} />}
+        {s.step === "form" && <FormStep s={s} set={set} preview={preview} />}
         {s.step === "offer" && s.mode === "single" && <CatalogStep s={s} set={set} onPaid={onPaid} preview={preview} />}
         {s.step === "offer" && s.mode === "complex" && <ComplexStep s={s} set={set} onPaid={onPaid} preview={preview} />}
         {s.step === "paid" && <PaidStep s={s} onReset={reset} />}
@@ -257,8 +259,20 @@ function Field({ id, label, hint, value, onChange, type = "text", placeholder }:
   );
 }
 
-function FormStep({ s, set }: P) {
+function FormStep({ s, set, preview }: P) {
   const f = s.form;
+  const [saving, setSaving] = useState(false);
+  const [consentError, setConsentError] = useState("");
+  const next = async () => {
+    setConsentError("");
+    if (!preview) {
+      setSaving(true);
+      try { await recordConsent(CONSENT_VERSION, POLICY_VERSION); }
+      catch (e) { setConsentError(e instanceof Error ? e.message : "Не удалось сохранить согласие. Попробуйте ещё раз."); setSaving(false); return; }
+      setSaving(false);
+    }
+    set({ step: "offer" });
+  };
   const up = (k: keyof FormData) => (val: string) => set({ form: { ...f, [k]: val } });
   const needPassport = s.stage === 1;
   return (
@@ -302,10 +316,11 @@ function FormStep({ s, set }: P) {
 
       <label className="mt-6 flex items-start gap-3 text-sm">
         <Checkbox checked={s.consent} onCheckedChange={(c) => set({ consent: c === true })} className="mt-0.5 shrink-0" />
-        <span>Даю <a className="text-primary underline" href="#" onClick={(e) => e.preventDefault()}>согласие на обработку персональных данных</a> и принимаю <a className="text-primary underline" href="#" onClick={(e) => e.preventDefault()}>политику обработки</a>.</span>
+        <span>Даю <LegalDialog title="Согласие на обработку персональных данных" sections={consentText} version={CONSENT_VERSION}>согласие на обработку персональных данных</LegalDialog> и принимаю <LegalDialog title="Политика обработки персональных данных" sections={policyText} version={POLICY_VERSION}>политику обработки</LegalDialog>.</span>
       </label>
-      <Button className="mt-6" size="lg" disabled={!s.consent} onClick={() => set({ step: "offer" })}>
-        Далее
+      {consentError && <p role="alert" className="mt-3 text-sm text-destructive">{consentError}</p>}
+      <Button className="mt-6" size="lg" disabled={!s.consent || saving} onClick={() => void next()}>
+        {saving && <Loader2 className="animate-spin" />}Далее
       </Button>
     </section>
   );

@@ -43,3 +43,10 @@ export async function saveForm(_userId: string, form: FormData) {
     body: JSON.stringify({ form }),
   });
 }
+
+export async function recordConsent(consentVersion: string, policyVersion: string) {
+  await apiRequest<{ ok: boolean }>("/api/consents", {
+    method: "POST",
+    body: JSON.stringify({ consentVersion, policyVersion }),
+  });
+}

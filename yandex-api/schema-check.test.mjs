@@ -37,3 +37,24 @@ test('index storage size growth is not schema drift, index columns still are', (
   assert.doesNotThrow(() => assertAcceptedSchema({ users: idx({ size_bytes: '774' }) }, { users: idx({ size_bytes: '282' }) }));
   assert.throws(() => assertAcceptedSchema({ users: idx({ index_columns: ['email'] }) }, { users: idx({}) }), /drift/);
 });
+
+test('migration postcondition checks structure, accepts YDB-assigned settings', async () => {
+  const { assertMigrationPostcondition } = await import('./schema-check.mjs');
+  const { readFileSync } = await import('node:fs');
+  const m = JSON.parse(readFileSync(new URL('./migrations/001_create_consents.json', import.meta.url), 'utf8'));
+  const live = { consents: { ...m.expectedAfter.consents, columns: m.expectedAfter.consents.columns.map(c => ({ ...c, family: 'default' })), partitioning_settings: { x: 1 } } };
+  assertMigrationPostcondition(live, m.expectedAfter);
+  const missing = { consents: { ...live.consents, columns: live.consents.columns.slice(1) } };
+  assert.throws(() => assertMigrationPostcondition(missing, m.expectedAfter), /columns differ/);
+  assert.throws(() => assertMigrationPostcondition({}, m.expectedAfter), /missing/);
+});
+
+test('server accepts exactly the consent versions the site shows', async () => {
+  const { readFileSync } = await import('node:fs');
+  const legal = readFileSync(new URL('../src/lib/legal.ts', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('./index.ts', import.meta.url), 'utf8');
+  for (const name of ['CONSENT_VERSION', 'POLICY_VERSION']) {
+    const v = legal.match(new RegExp(`${name} = "([^"]+)"`))[1];
+    assert.match(api, new RegExp(`${name}S = new Set\\(\\["${v}"`));
+  }
+});

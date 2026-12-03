@@ -1,0 +1,25 @@
+{
+  "id": "001_create_consents",
+  "safety": "additive",
+  "idempotent": true,
+  "statements": [
+    "CREATE TABLE IF NOT EXISTS consents (id Utf8 NOT NULL, user_id Utf8 NOT NULL, email Utf8 NOT NULL, consent_version Utf8 NOT NULL, policy_version Utf8 NOT NULL, ip Utf8 NOT NULL, user_agent Utf8 NOT NULL, created_at Timestamp NOT NULL, PRIMARY KEY (id))"
+  ],
+  "expectedAfter": {
+    "consents": {
+      "columns": [
+        { "name": "consent_version", "type": "Utf8" },
+        { "name": "created_at", "type": "Timestamp" },
+        { "name": "email", "type": "Utf8" },
+        { "name": "id", "type": "Utf8" },
+        { "name": "ip", "type": "Utf8" },
+        { "name": "policy_version", "type": "Utf8" },
+        { "name": "user_agent", "type": "Utf8" },
+        { "name": "user_id", "type": "Utf8" }
+      ],
+      "primary_key": ["id"],
+      "indexes": []
+    }
+  },
+  "recovery": "New empty table only; existing tables untouched. If the journal shows running/failed, inspect `ydb scheme describe consents`: if it matches expectedAfter, resume with RESUME_MIGRATION=001_create_consents; never drop the table once it holds consent records."
+}

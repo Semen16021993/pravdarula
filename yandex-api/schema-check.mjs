@@ -48,6 +48,19 @@ export function assertAcceptedSchema(actual, accepted) {
   const rest = lines.length > 12 ? `\n  - ...and ${lines.length - 12} more` : '';
   throw Error(`YDB schema drift: columns/types/PK/indexes/table options changed; inspect read-only snapshot before release${shown}${rest}`);
 }
+// A migration declares structure (column names/types, primary key, index names); YDB fills in
+// storage/partition defaults we cannot know in advance, which are then recorded as the accepted schema.
+export function assertMigrationPostcondition(actual, expected) {
+  for (const [table, want] of Object.entries(expected)) {
+    const got = actual[table];
+    if (!got) throw Error(`Migration postcondition: table ${table} missing`);
+    const cols = (list) => stable(list.map(c => ({ name: c.name, type: c.type })).sort((a, b) => a.name.localeCompare(b.name)));
+    if (!equal(cols(got.columns), cols(want.columns))) throw Error(`Migration postcondition: ${table} columns differ`);
+    if (!equal(got.primary_key, want.primary_key)) throw Error(`Migration postcondition: ${table} primary key differs`);
+    const names = (list) => (list || []).map(i => i.name).sort();
+    if (!equal(names(got.indexes), names(want.indexes))) throw Error(`Migration postcondition: ${table} indexes differ`);
+  }
+}
 // Concrete, human-readable difference between the live schema and the accepted baseline.
 // The bare "drift" message gave the operator nothing to act on; this names every table and setting that moved.
 // Exact differing leaves, so long index definitions are not hidden by truncation.

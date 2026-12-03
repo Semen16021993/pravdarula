@@ -6,7 +6,7 @@ import { Driver } from '@ydbjs/core';
 import { query, unsafe } from '@ydbjs/query';
 import { AccessTokenCredentialsProvider } from '@ydbjs/auth/access-token';
 import { applyMigrations, validateMigration, digest, sortMigrations, preflightMigrations } from './migration-engine.mjs';
-import { inspectSchema, readLiveSchema, assertAcceptedSchema, isMissingYdbTableError } from './schema-check.mjs';
+import { inspectSchema, readLiveSchema, assertMigrationPostcondition, isMissingYdbTableError } from './schema-check.mjs';
 
 const directory = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
 const migrations = sortMigrations(readdirSync(directory).filter((p) => /^\d{3,}_[a-z0-9_-]+\.json$/.test(p)).sort().map((p) => {
@@ -81,7 +81,7 @@ try {
         execute: async (statement) => { await sql`${unsafe(statement)}`; },
         verify: async (m) => {
           const observed = readLiveSchema(process.env.YDB_CONNECTION_STRING, Object.keys(m.expectedAfter));
-          assertAcceptedSchema(observed, m.expectedAfter);
+          assertMigrationPostcondition(observed, m.expectedAfter);
         },
         record: async (m, status) => { await sql`UPSERT INTO deployment_migrations (id, checksum, status, updated_at) VALUES (${m.id}, ${m.checksum}, ${status}, CurrentUtcTimestamp())`; },
       };

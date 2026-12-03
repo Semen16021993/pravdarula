@@ -354,6 +354,25 @@ async function saveCabinetForm(sql: Sql, event: GatewayEvent, session: Session) 
   return json(200, { ok: true });
 }
 
+// Must match src/lib/legal.ts; only versions actually shown on the site may be recorded.
+const CONSENT_VERSIONS = new Set(["2026-12-04"]);
+const POLICY_VERSIONS = new Set(["2026-12-04"]);
+
+async function recordConsent(sql: Sql, event: GatewayEvent, session: Session) {
+  assertAllowedOrigin(event);
+  const body = requestBody(event);
+  const consentVersion = String(body.consentVersion ?? "");
+  const policyVersion = String(body.policyVersion ?? "");
+  if (!CONSENT_VERSIONS.has(consentVersion) || !POLICY_VERSIONS.has(policyVersion)) {
+    throw httpError(400, "Неизвестная редакция согласия. Обновите страницу.");
+  }
+  const ip = (header(event, "x-forwarded-for").split(",")[0]?.trim() || event.requestContext?.identity?.sourceIp || "").slice(0, 64);
+  const userAgent = header(event, "user-agent").slice(0, 500);
+  await sql`INSERT INTO consents (id, user_id, email, consent_version, policy_version, ip, user_agent, created_at)
+    VALUES (${randomUUID()}, ${session.userId}, ${session.email}, ${consentVersion}, ${policyVersion}, ${ip}, ${userAgent}, CurrentUtcTimestamp())`;
+  return json(200, { ok: true });
+}
+
 function payBaseUrl(): string {
   return process.env.YANDEX_PAY_ENV === "live"
     ? "https://pay.yandex.ru"
@@ -605,6 +624,12 @@ async function route(sql: Sql, token: string, event: GatewayEvent) {
     const session = await getSession(sql, event);
     if (!session) throw httpError(401, "Войдите в личный кабинет.");
     return saveCabinetForm(sql, event, session);
+  }
+
+  if (method === "POST" && path === "/api/consents") {
+    const session = await getSession(sql, event);
+    if (!session) throw httpError(401, "Войдите в личный кабинет.");
+    return recordConsent(sql, event, session);
   }
 
   if (method === "POST" && path === "/api/payments/create") {
