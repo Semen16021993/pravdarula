@@ -38,8 +38,8 @@ it("архив комплекса содержит все документы и 
 
 it("архив отдельных документов содержит купленное и брошюры к купленным комплектам", async () => {
   const list = await entries(await buildZip(["receipt", "objections_kit"], emptyForm, { archiveName: "Документы Право Руля" }));
-  expect(list).toContain(fileName(DOCS.receipt!.title, ".pdf"));
+  expect(list).toContain(fileName(DOCS["receipt"]!.title, ".pdf"));
   expect(list).toContain(fileName(MATERIALS.objections_guide.title, ".pdf"));
   expect(list).not.toContain(fileName(MATERIALS.speech_examples.title, ".pdf"));
-  expect(list).not.toContain(fileName(DOCS.attach_court!.title, ".pdf"));
+  expect(list).not.toContain(fileName(DOCS["attach_court"]!.title, ".pdf"));
 }, 180000);
