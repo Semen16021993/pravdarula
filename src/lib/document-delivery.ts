@@ -34,4 +34,12 @@ export function canDownload(purchases: DownloadPurchase[], id: string): boolean 
   });
 }
 
+/** Count distinct delivered documents, not orders, kits, or export formats. */
+export function purchasedDocumentCount(purchases: DownloadPurchase[]): number {
+  return new Set(purchases.flatMap((purchase) => {
+    const delivery = deliveryFor(purchase);
+    return [...delivery.templates, ...delivery.materials];
+  })).size;
+}
+
 export type DocumentAsset = { pdf?: string; file?: string; template?: string };

@@ -13,7 +13,7 @@ import { DocumentCard } from "./DocumentCard";
 import { checkPayment, createPayment } from "@/lib/payments.functions";
 import { FileCabinet } from "./FileCabinet";
 import { buildZip, emptyForm, fileName, type FormData } from "@/lib/docgen";
-import { deliveryFor } from "@/lib/document-delivery";
+import { deliveryFor, purchasedDocumentCount } from "@/lib/document-delivery";
 import { MaterialDownloads } from "./MaterialDownloads";
 import { FileDownloadButton } from "./FileDownloadButton";
 import { ComplexDownloads } from "./ComplexDownloads";
@@ -124,6 +124,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
   const reset = () => setS((x) => ({ ...initial, form: { ...emptyForm, ...filled(x.form) } as FormData }));
 
   const steps: Step[] = ["mode", "stage", "form", "offer", "paid"];
+  const documentCount = purchasedDocumentCount(purchases);
   if (!loaded) return <div className="min-h-screen" />;
   const idx = steps.indexOf(s.step);
   const back = () => idx > 0 && s.step !== "paid" && set({ step: steps[idx - 1]! });
@@ -139,7 +140,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
           <span className="font-normal text-xs text-muted-foreground"><span className="hidden sm:inline">конструктор документов · </span><span className="whitespace-nowrap">ст. 12.27 ч. 2</span></span>
         </Button>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <Button size="sm" className="h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-3" aria-label={`Мои документы${purchases.length ? ` (${purchases.length})` : ""}`} title="Мои документы" variant={s.step === "cabinet" ? "default" : "outline"} onClick={() => set({ step: "cabinet" })}><FolderOpen /><span className="hidden sm:inline">Мои документы{purchases.length ? ` (${purchases.length})` : ""}</span></Button>
+          <Button size="sm" className="h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-3" aria-label={`Мои документы${documentCount ? ` (${documentCount})` : ""}`} title="Мои документы" variant={s.step === "cabinet" ? "default" : "outline"} onClick={() => set({ step: "cabinet" })}><FolderOpen /><span className="hidden sm:inline">Мои документы{documentCount ? ` (${documentCount})` : ""}</span></Button>
           <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex"><a href="tel:+79105086284">Помощь</a></Button>
           <Button size="sm" className="h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-3" variant="ghost" onClick={signOut} title={email} aria-label="Выйти"><LogOut /><span className="hidden sm:inline">Выйти</span></Button>
         </div>
