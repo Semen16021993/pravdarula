@@ -28,18 +28,39 @@ export function verifyFunction(raw, env) {
   const cfg = functionConfig(raw), v = normalize(raw);
   if (v.function_id !== env.YC_FUNCTION_ID || cfg.service_account_id !== env.YC_RUNTIME_SA_ID) throw Error('Function or runtime service account mismatch');
   if (cfg.runtime !== 'nodejs22' || cfg.entrypoint !== 'index.handler') throw Error('Runtime/entrypoint incompatible with this archive; review required');
-  if (cfg.environment?.YANDEX_PAY_ENV !== 'sandbox' || (env.YANDEX_PAY_ENV && env.YANDEX_PAY_ENV !== 'sandbox')) throw Error('Preserve current Sandbox: payment mode mismatch');
+  const mode = cfg.environment?.YANDEX_PAY_ENV;
+  if (!['sandbox', 'live'].includes(mode) || (env.YANDEX_PAY_ENV && env.YANDEX_PAY_ENV !== mode)) throw Error('Payment mode mismatch; use the reviewed live transition');
   for (const key of ['APP_BASE_URL', 'YDB_CONNECTION_STRING', 'POSTBOX_FROM_EMAIL', 'APP_ORIGINS', 'APP_PREVIEW_ORIGIN', 'YANDEX_PAY_MERCHANT_ID']) {
     if (env[key] !== undefined && env[key] !== (cfg.environment?.[key] || '')) throw Error(`Function environment mismatch: ${key}; no implicit settings changes allowed`);
   }
   if (cfg.environment?.APP_BASE_URL !== env.APP_BASE_URL || cfg.environment?.YDB_CONNECTION_STRING !== env.YDB_CONNECTION_STRING) throw Error('Function target mismatch');
   const auth = cfg.secrets.find(s => s.environment_variable === 'AUTH_SECRET');
-  const pay = cfg.secrets.find(s => s.environment_variable === 'YANDEX_PAY_SANDBOX_API_KEY');
-  for (const [secret, id, key] of [[auth, env.YC_AUTH_SECRET_ID, 'AUTH_SECRET'], [pay, env.YC_PAY_SECRET_ID, 'YANDEX_PAY_SANDBOX_API_KEY']]) {
+  const payKey = mode === 'live' ? 'YANDEX_PAY_API_KEY' : 'YANDEX_PAY_SANDBOX_API_KEY';
+  const pay = cfg.secrets.find(s => s.environment_variable === payKey);
+  const payId = mode === 'live' ? env.YC_PAY_LIVE_SECRET_ID || env.YC_PAY_SECRET_ID : env.YC_PAY_SECRET_ID;
+  for (const [secret, id, key] of [[auth, env.YC_AUTH_SECRET_ID, 'AUTH_SECRET'], [pay, payId, payKey]]) {
     if (!secret || !id || secret.id !== id || secret.key !== key || !secret.version_id) throw Error(`Secret ID/key/immutable version mismatch or missing: ${key}; inspect Lockbox binding`);
   }
   if (cfg.secrets.some(s => !s.id || !s.key || !s.version_id || !s.environment_variable)) throw Error('Unpinned or incomplete secret binding');
   return cfg;
+}
+// Only this explicit, pinned payment transition may differ from the saved baseline.
+export function paymentCandidate(before, env) {
+  const current = normalize(before);
+  const mode = current.environment?.YANDEX_PAY_ENV;
+  if (env.YANDEX_PAY_ENV && !['sandbox', 'live'].includes(env.YANDEX_PAY_ENV)) throw Error('Unknown requested payment mode');
+  if (mode === 'live' && env.YANDEX_PAY_ENV === 'sandbox') throw Error('Live payments cannot be silently downgraded; use verified rollback');
+  if (env.YANDEX_PAY_ENV !== 'live' || mode === 'live') return current;
+  if (mode !== 'sandbox') throw Error('Unknown baseline payment mode');
+  for (const key of ['YC_PAY_LIVE_SECRET_ID', 'YC_PAY_LIVE_SECRET_VERSION_ID', 'YANDEX_PAY_MERCHANT_ID']) {
+    if (!env[key]) throw Error(`Live payments require ${key}; no secret values in deployment config`);
+  }
+  const desired = structuredClone(current);
+  desired.environment.YANDEX_PAY_ENV = 'live';
+  desired.secrets = desired.secrets.filter(s => !['YANDEX_PAY_SANDBOX_API_KEY', 'YANDEX_PAY_API_KEY'].includes(s.environment_variable));
+  desired.secrets.push({ id: env.YC_PAY_LIVE_SECRET_ID, version_id: env.YC_PAY_LIVE_SECRET_VERSION_ID, key: 'YANDEX_PAY_API_KEY', environment_variable: 'YANDEX_PAY_API_KEY' });
+  verifyFunction(desired, env);
+  return desired;
 }
 export function assertSameFunction(before, after) {
   const a = functionConfig(before), b = functionConfig(after);

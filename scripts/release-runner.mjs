@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 import { pathToFileURL } from 'node:url';
 import { planChanges, parseGitPaths, backendDependencies, backendEndpoints, assertSourceBoundary, hash, assertProductionAssets, fileManifest } from './release-plan.mjs';
-import { normalize, verifyFunction, assertSameFunction, candidateArgs, gatewaySpec, assertGateway, gatewayTags, pinGateway, writeGateway, equal, sameDeployedGateway, comparableGateway, assertEndpoints, assertReadOnlyProbe } from './release-safety.mjs';
+import { normalize, verifyFunction, paymentCandidate, functionConfig, assertSameFunction, candidateArgs, gatewaySpec, assertGateway, gatewayTags, pinGateway, writeGateway, equal, sameDeployedGateway, comparableGateway, assertEndpoints, assertReadOnlyProbe } from './release-safety.mjs';
 import { contentType, savePending, recoverRelease } from './release-recovery.mjs';
 
 const functionArchive = 'yandex-api/pravdarula-api.zip';
@@ -178,7 +178,14 @@ export async function runRelease(env = process.env, testing = {}) {
     const tags = gatewayTags(oldGateway);
     if (tags.length !== 1) throw Error('Multiple active Function tags require operator review');
     const before = adapter.cloud(['serverless', 'function', 'version', 'get-by-tag', '--function-id', env.YC_FUNCTION_ID, '--tag', tags[0], '--format', 'json']);
-    const cfg = verifyFunction(before, env);
+    const baselineMode = normalize(before).environment?.YANDEX_PAY_ENV;
+    const cfg = verifyFunction(before, { ...env, YANDEX_PAY_ENV: baselineMode });
+    const candidate = paymentCandidate(before, env);
+    const paymentChanged = !equal(functionConfig(candidate), cfg);
+    if (paymentChanged) {
+      plan.backend = true;
+      console.log('Explicit live Yandex Pay transition: pinned production key; previous payment configuration retained for rollback.');
+    }
     save('version-before.json', before);
     if (previous?.functionVersion && previous.functionVersion !== before.id) throw Error('Live Function version drift from last verified release');
     if (previous?.functionConfigHash && previous.functionConfigHash !== hash(JSON.stringify(cfg))) throw Error('Live Function settings drift');
@@ -285,11 +292,12 @@ export async function runRelease(env = process.env, testing = {}) {
         }
       }
       phase('candidate-create');
-      const created = adapter.cloud(candidateArgs(before, source, `Pravdarula ${commit}`));
+      const created = adapter.cloud(candidateArgs(candidate, source, `Pravdarula ${commit}`));
       if (!created.id) throw Error('Candidate version ID missing; inspect cloud operations before recovery');
       pending.candidateVersion = created.id; phase('candidate-readback');
       active = adapter.cloud(['serverless', 'function', 'version', 'get', created.id, '--format', 'json']);
-      assertSameFunction(before, active);
+      assertSameFunction(candidate, active);
+      verifyFunction(active, { ...env, YANDEX_PAY_ENV: normalize(candidate).environment?.YANDEX_PAY_ENV });
       newTag = `release-${created.id}`;
       adapter.cloud(['serverless', 'function', 'version', 'set-tag', '--id', created.id, '--tag', newTag, '--format', 'json']);
       if (adapter.cloud(['serverless', 'function', 'version', 'get-by-tag', '--function-id', env.YC_FUNCTION_ID, '--tag', newTag, '--format', 'json']).id !== created.id) throw Error('Candidate tag mismatch');
@@ -316,7 +324,7 @@ export async function runRelease(env = process.env, testing = {}) {
     phase('verified');
     // Keep the exact verified pre-release snapshot so a visually bad release can be rolled back manually later.
     writeFileSync(join(directory, 'completed-pending.json'), JSON.stringify(pending, null, 2));
-    const manifest = { commit, origin: env.APP_BASE_URL, bucket: env.YC_BUCKET, assets, backendHash, backendSources: dependencies, functionVersion: active.id, functionTag: newTag, functionConfigHash: hash(JSON.stringify(cfg)), gatewayHash: hash(JSON.stringify(comparableGateway(activated))), completedAt: new Date().toISOString(), directory };
+    const manifest = { commit, origin: env.APP_BASE_URL, bucket: env.YC_BUCKET, assets, backendHash, backendSources: dependencies, functionVersion: active.id, functionTag: newTag, functionConfigHash: hash(JSON.stringify(functionConfig(active))), gatewayHash: hash(JSON.stringify(comparableGateway(activated))), completedAt: new Date().toISOString(), directory };
     save('completed.json', manifest);
     writeFileSync(join(state, 'next.json'), JSON.stringify(manifest, null, 2)); renameSync(join(state, 'next.json'), join(state, 'current.json'));
     unlinkSync(join(state, 'pending.json'));

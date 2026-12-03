@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { functionConfig, verifyFunction, assertSameFunction, candidateArgs, pinGateway, gatewayTags, assertEndpoints, assertPendingClear, assertGateway, gatewaySpec, sameDeployedGateway, comparableGateway, writeGateway } from './release-safety.mjs';
+import { functionConfig, verifyFunction, paymentCandidate, assertSameFunction, candidateArgs, pinGateway, gatewayTags, assertEndpoints, assertPendingClear, assertGateway, gatewaySpec, sameDeployedGateway, comparableGateway, writeGateway } from './release-safety.mjs';
 import { parse } from 'yaml';
 const env = { YC_FUNCTION_ID: 'fn', YC_RUNTIME_SA_ID: 'sa', YC_GATEWAY_SA_ID: 'gateway-sa', YC_AUTH_SECRET_ID: 'auth', YC_PAY_SECRET_ID: 'pay', APP_BASE_URL: 'https://pravdarula.ru', YDB_CONNECTION_STRING: 'test-db' };
 const version = { id: 'v1', function_id: 'fn', runtime: 'nodejs22', entrypoint: 'index.handler', resources: { memory: '268435456' }, execution_timeout: '30s', service_account_id: 'sa', environment: { APP_BASE_URL: env.APP_BASE_URL, YDB_CONNECTION_STRING: 'test-db', YANDEX_PAY_ENV: 'sandbox', EXTRA: 'preserved' }, secrets: [ { id: 'auth', key: 'AUTH_SECRET', version_id: 'a1', environment_variable: 'AUTH_SECRET' }, { id: 'pay', key: 'YANDEX_PAY_SANDBOX_API_KEY', version_id: 'p1', environment_variable: 'YANDEX_PAY_SANDBOX_API_KEY' } ], concurrency: '2', metadata_options: { aws_v1_http_endpoint: 'DISABLED' } };
@@ -24,7 +24,28 @@ test('unknown platform setting and unpinned secret fail closed', () => {
   const v = structuredClone(version); delete v.secrets[0].version_id;
   assert.throws(() => verifyFunction(v, env), /immutable/);
 });
-test('Sandbox cannot be switched by deployment configuration', () => assert.throws(() => verifyFunction(version, { ...env, YANDEX_PAY_ENV: 'live' }), /Sandbox/));
+test('ordinary verification does not silently switch payment mode', () => assert.throws(() => verifyFunction(version, { ...env, YANDEX_PAY_ENV: 'live' }), /Payment mode mismatch/));
+const liveEnv = { ...env, YANDEX_PAY_ENV: 'live', YC_PAY_LIVE_SECRET_ID: 'live-pay', YC_PAY_LIVE_SECRET_VERSION_ID: 'live-v1', YANDEX_PAY_MERCHANT_ID: 'merchant' };
+const merchantVersion = { ...version, environment: { ...version.environment, YANDEX_PAY_MERCHANT_ID: 'merchant' } };
+test('explicit live transition changes only payment mode and pinned payment binding', () => {
+  const candidate = paymentCandidate(merchantVersion, liveEnv);
+  assert.equal(candidate.environment.YANDEX_PAY_ENV, 'live');
+  assert.equal(candidate.environment.EXTRA, 'preserved');
+  assert.deepEqual(candidate.secrets.find(s => s.environment_variable === 'AUTH_SECRET'), merchantVersion.secrets[0]);
+  assert.deepEqual(candidate.secrets.find(s => s.environment_variable === 'YANDEX_PAY_API_KEY'), { id: 'live-pay', version_id: 'live-v1', key: 'YANDEX_PAY_API_KEY', environment_variable: 'YANDEX_PAY_API_KEY' });
+  assert.equal(candidate.secrets.some(s => s.environment_variable === 'YANDEX_PAY_SANDBOX_API_KEY'), false);
+  assert.equal(merchantVersion.environment.YANDEX_PAY_ENV, 'sandbox');
+  verifyFunction(candidate, liveEnv);
+  assertSameFunction(candidate, { ...candidate, id: 'candidate-id' });
+});
+for (const key of ['YC_PAY_LIVE_SECRET_ID', 'YC_PAY_LIVE_SECRET_VERSION_ID', 'YANDEX_PAY_MERCHANT_ID']) {
+  test(`live transition blocks missing ${key}`, () => assert.throws(() => paymentCandidate(merchantVersion, { ...liveEnv, [key]: '' }), /Live payments require/));
+}
+test('subsequent live releases preserve live configuration; no silent downgrade', () => {
+  const candidate = paymentCandidate(merchantVersion, liveEnv);
+  assert.deepEqual(paymentCandidate(candidate, liveEnv), candidate);
+  assert.throws(() => paymentCandidate(candidate, { ...liveEnv, YANDEX_PAY_ENV: 'sandbox' }), /downgraded/);
+});
 test('pinned old Gateway stays old while candidate latest changes', () => {
   const spec = { paths: { '/api/health': { get: { 'x-yc-apigateway-integration': { type: 'cloud_functions', tag: '$latest' } } } } };
   const old = pinGateway(spec, 'release-v1');

@@ -1,3 +1,7 @@
+# Live Yandex Pay
+- [x] Prepare and test an explicit sandbox-to-live release transition with pinned Lockbox binding and existing rollback; 95 local release/schema tests passed, no cloud writes.
+- [ ] Activate and verify real paid delivery on Yandex; owner has generated the live key and entered Callback URL, but the key is not yet in Lockbox. Await secret/version IDs, runtime access, Mac deployment and a real payment verification.
+
 # Instruction and brochure downloads
 - [x] Show original first-page covers beside every supplementary download, including the preparation instruction and DOCX template; six images verified on desktop/mobile, download regression tests passed, no deployment.
 - [x] Link the instruction button to the original preparation PDF and move the other five materials below its panel in both paid views; browser downloads of all six originals and desktop/mobile layout verified without live payments or deployment.

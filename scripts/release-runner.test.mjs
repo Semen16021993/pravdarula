@@ -8,12 +8,16 @@ import { runRelease, runRollback, runYcWithRetry, resolveSpaOutput, SPA_OUTPUT_C
 import { hash, fileManifest } from './release-plan.mjs';
 import { comparableGateway, functionConfig } from './release-safety.mjs';
 
-function setup({ fail, baseline = false, largePackage = false, publicBucket = false } = {}) {
+function setup({ fail, baseline = false, largePackage = false, publicBucket = false, livePayments = false } = {}) {
   const cwd = process.cwd(), root = mkdtempSync(tmpdir() + '/release-e2e-'); process.chdir(root);
   for (const dir of ['yandex-api', '.output/public/assets', 'infra', 'src']) mkdirSync(dir, { recursive: true });
   const commit = 'a'.repeat(40);
   const env = { HOME: root, APP_BASE_URL: 'https://pravdarula.ru', YC_BUCKET: 'bucket', YC_FUNCTION_ID: 'fn', YC_GATEWAY_ID: 'gw', YC_RUNTIME_SA_ID: 'sa', YC_GATEWAY_SA_ID: 'gateway-sa', YC_AUTH_SECRET_ID: 'auth', YC_PAY_SECRET_ID: 'pay', YDB_CONNECTION_STRING: 'test-db' };
   const version = { id: 'v1', function_id: 'fn', runtime: 'nodejs22', entrypoint: 'index.handler', resources: { memory: '268435456' }, execution_timeout: '30s', service_account_id: 'sa', environment: { APP_BASE_URL: env.APP_BASE_URL, YDB_CONNECTION_STRING: 'test-db', YANDEX_PAY_ENV: 'sandbox' }, secrets: [{ id: 'auth', version_id: 'auth-v1', key: 'AUTH_SECRET', environment_variable: 'AUTH_SECRET' }, { id: 'pay', version_id: 'pay-v1', key: 'YANDEX_PAY_SANDBOX_API_KEY', environment_variable: 'YANDEX_PAY_SANDBOX_API_KEY' }] };
+  if (livePayments) {
+    Object.assign(env, { YANDEX_PAY_ENV: 'live', YC_PAY_LIVE_SECRET_ID: 'live-pay', YC_PAY_LIVE_SECRET_VERSION_ID: 'live-v1', YANDEX_PAY_MERCHANT_ID: 'merchant' });
+    version.environment.YANDEX_PAY_MERCHANT_ID = 'merchant';
+  }
   const spec = { paths: { '/': { get: { 'x-yc-apigateway-integration': { type: 'object_storage', bucket: 'bucket' } } }, '/api/health': { get: { 'x-yc-apigateway-integration': { type: 'cloud_functions', function_id: 'fn', service_account_id: 'gateway-sa', tag: baseline ? 'release-v1' : '$latest' } } } } };
   writeFileSync('yandex-api/api-gateway.yaml', JSON.stringify(spec));
   writeFileSync('yandex-api/index.ts', 'if (method === "GET" && path === "/api/health") {}');
@@ -68,7 +72,10 @@ function setup({ fail, baseline = false, largePackage = false, publicBucket = fa
         }
         // This proves Gateway no longer follows $latest before candidate creation.
         assert.equal(live.paths['/api/health'].get['x-yc-apigateway-integration'].tag, 'release-v1');
-        event('candidate-create'); active = { ...structuredClone(version), id: 'v2' }; tags['$latest'] = active; return active;
+        event('candidate-create'); active = { ...structuredClone(version), id: 'v2' };
+        active.environment = Object.fromEntries(args[args.indexOf('--environment') + 1].split(',').map(pair => pair.split('=')));
+        active.secrets = args.flatMap((arg, index) => arg === '--secret' ? [Object.fromEntries(args[index + 1].split(',').map(pair => { const [key, value] = pair.split('='); return [key.replaceAll('-', '_'), value]; }))] : []);
+        tags['$latest'] = active; return active;
       }
       if (args.includes('version')) {
         const id = args[args.indexOf('get') + 1];
@@ -97,8 +104,32 @@ function setup({ fail, baseline = false, largePackage = false, publicBucket = fa
       }
     },
   };
-  return { env, options, state, commands, storage, get tokenFileSeen() { return tokenFileSeen; }, cleanup: () => { process.chdir(cwd); rmSync(root, { recursive: true }); } };
+  return { env, options, state, commands, storage, get activeConfig() { return functionConfig(active); }, get liveTag() { return live.paths['/api/health'].get['x-yc-apigateway-integration'].tag; }, get tokenFileSeen() { return tokenFileSeen; }, cleanup: () => { process.chdir(cwd); rmSync(root, { recursive: true }); } };
 }
+
+test('explicit live payment transition forces API release even for frontend-only changes and records live hash', async () => {
+  const f = setup({ baseline: true, livePayments: true });
+  try {
+    await runRelease(f.env, f.options);
+    assert.equal(f.activeConfig.environment.YANDEX_PAY_ENV, 'live');
+    assert.equal(f.activeConfig.secrets.find(s => s.environment_variable === 'YANDEX_PAY_API_KEY')?.version_id, 'live-v1');
+    assert.equal(JSON.parse(readFileSync(f.state + '/current.json', 'utf8')).functionConfigHash, hash(JSON.stringify(f.activeConfig)));
+    assert.equal(f.liveTag, 'release-v2');
+    await runRollback(f.env, f.options);
+    assert.equal(f.liveTag, 'release-v1');
+    assert.equal(JSON.parse(readFileSync(f.state + '/current.json', 'utf8')).functionVersion, 'v1');
+  } finally { f.cleanup(); }
+});
+
+test('failed live payment activation restores the sandbox Gateway and previous manifest', async () => {
+  const f = setup({ baseline: true, livePayments: true, fail: 'activated-health' });
+  try {
+    await assert.rejects(runRelease(f.env, f.options), /Simulated failure/);
+    assert.equal(f.liveTag, 'release-v1');
+    assert.equal(JSON.parse(readFileSync(f.state + '/current.json', 'utf8')).functionVersion, 'v1');
+    assert.equal(existsSync(f.state + '/pending.json'), false);
+  } finally { f.cleanup(); }
+});
 
 for (const kind of ['unknown-config', 'unknown-project-file']) {
   test(`unclassified project file ${kind}: automatically selects a complete application release`, async () => {
