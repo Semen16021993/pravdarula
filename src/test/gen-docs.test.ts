@@ -5,7 +5,8 @@ vi.mock("@/lib/document-assets", async (orig) => {
   const { TEMPLATES } = await import("@/lib/document-templates");
   return { ...real, loadDocumentAsset: async (id: string) => ({ ...assets[id], ...(TEMPLATES[id] ? { template: TEMPLATES[id] } : {}) }) };
 });
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+mkdirSync("/tmp/gen", { recursive: true });
 import { buildZip, documentBlob, emptyForm } from "@/lib/docgen";
 import { loadDocumentAsset } from "@/lib/document-assets";
 import { MATERIAL_IDS, TEMPLATE_IDS } from "@/lib/document-delivery";
