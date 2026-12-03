@@ -41,6 +41,14 @@ export function assertAcceptedSchema(actual, accepted) {
 }
 // Concrete, human-readable difference between the live schema and the accepted baseline.
 // The bare "drift" message gave the operator nothing to act on; this names every table and setting that moved.
+// Exact differing leaves, so long index definitions are not hidden by truncation.
+export function leafDiff(a, b, path = '') {
+  if (equal(a, b)) return [];
+  const obj = v => v && typeof v === 'object';
+  if (!obj(a) || !obj(b) || Array.isArray(a) !== Array.isArray(b)) return [[path, a, b]];
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
+  return keys.flatMap(k => leafDiff(a[k], b[k], path ? `${path}.${k}` : k));
+}
 export function describeSchemaDrift(actual, accepted) {
   const lines = [];
   const short = value => {
@@ -62,7 +70,7 @@ export function describeSchemaDrift(actual, accepted) {
     const baseIndexes = new Map((base.indexes || []).map(i => [i.name, i]));
     for (const [name, index] of liveIndexes) {
       if (!baseIndexes.has(name)) lines.push(`${table}: index ${name} ${short(index)} added in the live schema`);
-      else if (!equal(index, baseIndexes.get(name))) lines.push(`${table}: index ${name} definition ${short(baseIndexes.get(name))} -> ${short(index)}`);
+      else if (!equal(index, baseIndexes.get(name))) for (const [path, a, b] of leafDiff(baseIndexes.get(name), index)) lines.push(`${table}: index ${name} ${path || '(root)'} ${short(a)} -> ${short(b)}`);
     }
     for (const [name, index] of baseIndexes) if (!liveIndexes.has(name)) lines.push(`${table}: index ${name} ${short(index)} removed from the live schema`);
     for (const key of [...new Set([...Object.keys(live), ...Object.keys(base)])].sort()) {
