@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute } from 'node:path';
 import { parse } from 'yaml';
 import { runRelease, runRollback, runYcWithRetry, resolveSpaOutput, SPA_OUTPUT_CANDIDATES } from './release-runner.mjs';
 import { hash, fileManifest } from './release-plan.mjs';
@@ -26,7 +25,7 @@ function setup({ fail, baseline = false, largePackage = false, publicBucket = fa
   if (baseline) writeFileSync(state + '/current.json', JSON.stringify({ commit: 'b'.repeat(40), origin: env.APP_BASE_URL, bucket: 'bucket', functionVersion: 'v1', functionTag: 'release-v1', functionConfigHash: hash(JSON.stringify(functionConfig(version))), gatewayHash: hash(JSON.stringify(comparableGateway(spec))), backendHash: 'old-api', assets: Object.fromEntries(Object.entries(storage).map(([k, v]) => [k, hash(v)])) }));
   let stagedPackage;
   const adapter = {
-    cloud: args => {
+    cloud: (args, options = {}) => {
       if (args[0] === 'storage') {
         const bucket = 'pravdarula-releases-fn';
         if (args[1] === 'bucket') {
@@ -37,9 +36,9 @@ function setup({ fail, baseline = false, largePackage = false, publicBucket = fa
         if (args[2] === 'put-object') {
           assert.equal(args[args.indexOf('--acl') + 1], 'private');
           const body = args[args.indexOf('--body') + 1];
-          assert.ok(isAbsolute(body), 'Yandex CLI must receive an absolute archive path');
-          assert.ok(!body.startsWith('@'), 'Yandex CLI --body expects a plain file path, not @FILE syntax');
-          stagedPackage = readFileSync(body);
+          assert.equal(body, '-', 'Yandex CLI package upload must read the archive from stdin');
+          assert.ok(Buffer.isBuffer(options.input), 'the archive bytes must be piped to Yandex CLI stdin');
+          stagedPackage = Buffer.from(options.input);
           event('stage-package');
         } else {
           assert.equal(args[2], 'get-object');
