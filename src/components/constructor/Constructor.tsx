@@ -126,6 +126,9 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
   if (!loaded) return <div className="min-h-screen" />;
   const idx = steps.indexOf(s.step);
   const back = () => idx > 0 && s.step !== "paid" && set({ step: steps[idx - 1]! });
+  // a progress step opens only when every earlier step is complete
+  const done = [!!s.mode, !!s.stage && (s.stage !== 3 || s.hasMaterials !== null), s.consent, s.status === "paid"];
+  const canOpen = (i: number) => s.step !== "paid" && i !== idx && i < 4 && done.slice(0, i).every(Boolean);
 
   return (
     <div className="app-shell min-h-svh">
@@ -154,10 +157,11 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
             {s.step !== "paid" && <Button variant="ghost" size="sm" onClick={back}><ArrowLeft /> Назад</Button>}
             <div className="flex min-w-0 flex-1 gap-2">
               {["Режим", "Стадия", "Анкета", s.mode === "complex" ? "Roadmap" : "Документы", "Готово"].map((l, i) => (
-                <div key={l} className="min-w-0 flex-1">
-                  <div className={`h-1.5 rounded-full ${i <= idx ? "bg-primary" : "bg-border"}`} />
-                  <span className="mt-1 hidden text-xs text-muted-foreground sm:block">{l}</span>
-                </div>
+                <button key={l} type="button" disabled={!canOpen(i)} onClick={() => set({ step: steps[i]! })} aria-current={i === idx ? "step" : undefined}
+                  className="group min-w-0 flex-1 rounded-sm text-left enabled:cursor-pointer disabled:cursor-default">
+                  <div className={`h-1.5 rounded-full transition-colors ${i <= idx ? "bg-primary" : canOpen(i) ? "bg-primary/40 group-hover:bg-primary/70" : "bg-border"}`} />
+                  <span className={`mt-1 hidden text-xs sm:block ${i === idx ? "font-semibold text-heading" : canOpen(i) ? "text-primary group-hover:underline" : "text-muted-foreground"}`}>{l}</span>
+                </button>
               ))}
             </div>
           </div>
