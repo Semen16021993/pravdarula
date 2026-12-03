@@ -177,6 +177,17 @@ export async function buildPdfBytes(id: string, f: FormData, suppliedAsset?: Doc
     const H = page.getHeight();
     let text = value;
     let size = Math.min(12, field.width / font.widthOfTextAtSize(text, 1));
+    let width = field.width;
+    let x0 = field.x;
+    if (size < 10 && field.kind === "inline" && field.key === "courtName" && (field.top ?? 99) < 40) {
+      // court name opening the page has an empty row to its left: grow leftwards before giving up
+      width = Math.max(field.width, field.x + field.width - 250); x0 = field.x + field.width - width;
+      size = Math.min(12, width / font.widthOfTextAtSize(text, 1));
+    } else if (size < 10 && field.kind !== "inline" && field.align === "right") {
+      // header lines sit alone in the right column: grow leftwards toward the margin before giving up
+      width = Math.max(field.width, field.x + field.width - 300);
+      size = Math.min(12, width / font.widthOfTextAtSize(text, 1));
+    }
     if (size < 8) {
       const label = FIELD_HINTS[field.key] ?? field.key;
       let entry = overflow.findIndex((item) => item.value === value && item.label === label);
@@ -186,8 +197,8 @@ export async function buildPdfBytes(id: string, f: FormData, suppliedAsset?: Doc
     }
     const w = font.widthOfTextAtSize(text, size);
     if (field.kind === "inline" && field.top !== undefined && field.bottom !== undefined) {
-      page.drawRectangle({ x: field.x - 0.5, y: H - field.bottom - 0.5, width: field.width + 1, height: field.bottom - field.top + 1, color: rgb(1, 1, 1) });
-      page.drawText(text, { x: field.x + (field.width - w) / 2, y: H - field.baseline, size, font });
+      page.drawRectangle({ x: x0 - 0.5, y: H - field.bottom - 0.5, width: width + 1, height: field.bottom - field.top + 1, color: rgb(1, 1, 1) });
+      page.drawText(text, { x: x0 + (width - w) / 2, y: H - field.baseline, size, font });
     } else {
       const x = field.align === "right" ? field.x + field.width - w : field.align === "center" ? field.x + (field.width - w) / 2 : field.x;
       page.drawText(text, { x, y: H - field.baseline, size, font });
