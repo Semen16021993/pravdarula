@@ -41,12 +41,11 @@ export function runYcWithRetry(args, execute, attempt = 1) {
 
 export function makeAdapter(env, directory) {
   const command = (tool, args, options = {}) => {
-    const stdio = options.input === undefined ? ['ignore', 'pipe', 'pipe'] : ['pipe', 'pipe', 'pipe'];
-    const execute = () => execFileSync(tool, args, { encoding: 'utf8', stdio, timeout: 180000, ...options });
+    const execute = () => execFileSync(tool, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 180000, ...options });
     return tool === 'yc' ? runYcWithRetry(args, execute) : execute();
   };
-  const cloud = (args, options = {}) => {
-    const output = command('yc', [...args, '--retry', '0', '--no-cli-auto-prompt'], options).trim();
+  const cloud = args => {
+    const output = command('yc', [...args, '--retry', '0', '--no-cli-auto-prompt']).trim();
     return output ? JSON.parse(output) : {};
   };
   const storageUrl = key => 'https://storage.yandexcloud.net/' + encodeURIComponent(env.YC_BUCKET) + '/' + key.split('/').map(encodeURIComponent).join('/');
@@ -276,8 +275,7 @@ export async function runRelease(env = process.env, testing = {}) {
       if (typeof source !== 'string') {
         phase('candidate-package-upload');
         const target = ['--bucket', source.bucket, '--key', source.key];
-        // Stream the archive over stdin; this avoids Yandex CLI @FILE path resolution.
-        adapter.cloud(['storage', 's3api', 'put-object', ...target, '--body', '-', '--acl', 'private', '--content-type', 'application/zip', '--format', 'json'], { input: archive });
+        adapter.cloud(['storage', 's3api', 'put-object', ...target, '--body', archivePath, '--acl', 'private', '--content-type', 'application/zip', '--format', 'json']);
         const checkFile = join(directory, 'package-check.zip');
         try {
           adapter.cloud(['storage', 's3api', 'get-object', ...target, checkFile, '--format', 'json']);
