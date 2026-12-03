@@ -6,12 +6,23 @@ import speechExamples from "@/assets/brochure-covers/speech_examples.webp.asset.
 import speechConfigurator from "@/assets/brochure-covers/speech_configurator.webp.asset.json";
 import type { MaterialId } from "./document-delivery";
 
+const bundledCovers = import.meta.glob<string>("../assets/brochure-covers/*/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+function coverUrl(pointer: { url: string; asset_id: string; original_filename: string }) {
+  if (import.meta.env.VITE_BUNDLE_BROCHURE_COVERS !== "true") return pointer.url;
+  return bundledCovers[`../assets/brochure-covers/${pointer.asset_id}/${pointer.original_filename}`] ?? pointer.url;
+}
+
 /** First pages of the original supplementary files, shown beside their downloads. */
 export const BROCHURE_COVERS: Record<MaterialId, string> = {
-  preparation: preparation.url,
-  objections_guide: objectionsGuide.url,
-  objections_template: objectionsTemplate.url,
-  objections_examples: objectionsExamples.url,
-  speech_examples: speechExamples.url,
-  speech_configurator: speechConfigurator.url,
+  preparation: coverUrl(preparation),
+  objections_guide: coverUrl(objectionsGuide),
+  objections_template: coverUrl(objectionsTemplate),
+  objections_examples: coverUrl(objectionsExamples),
+  speech_examples: coverUrl(speechExamples),
+  speech_configurator: coverUrl(speechConfigurator),
 };

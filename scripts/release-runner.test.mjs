@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { parse } from 'yaml';
-import { runRelease, runRollback, resolveSpaOutput, SPA_OUTPUT_CANDIDATES } from './release-runner.mjs';
+import { runRelease, runRollback, runYcWithRetry, resolveSpaOutput, SPA_OUTPUT_CANDIDATES } from './release-runner.mjs';
 import { hash, fileManifest } from './release-plan.mjs';
 import { comparableGateway, functionConfig } from './release-safety.mjs';
 
-function setup({ fail, baseline = false } = {}) {
+function setup({ fail, baseline = false, largePackage = false, publicBucket = false } = {}) {
   const cwd = process.cwd(), root = mkdtempSync(tmpdir() + '/release-e2e-'); process.chdir(root);
   for (const dir of ['yandex-api', '.output/public/assets', 'infra', 'src']) mkdirSync(dir, { recursive: true });
   const commit = 'a'.repeat(40);
@@ -23,8 +23,27 @@ function setup({ fail, baseline = false } = {}) {
   const tags = { '$latest': version, 'release-v1': version }; const commands = []; let tokenFileSeen = null;
   const event = name => { commands.push(name); if (name === fail && !alreadyFailed) { alreadyFailed = true; throw Error('Simulated failure: ' + name); } };
   if (baseline) writeFileSync(state + '/current.json', JSON.stringify({ commit: 'b'.repeat(40), origin: env.APP_BASE_URL, bucket: 'bucket', functionVersion: 'v1', functionTag: 'release-v1', functionConfigHash: hash(JSON.stringify(functionConfig(version))), gatewayHash: hash(JSON.stringify(comparableGateway(spec))), backendHash: 'old-api', assets: Object.fromEntries(Object.entries(storage).map(([k, v]) => [k, hash(v)])) }));
+  let stagedPackage;
   const adapter = {
     cloud: args => {
+      if (args[0] === 'storage') {
+        const bucket = 'pravdarula-releases-fn';
+        if (args[1] === 'bucket') {
+          assert.equal(args[3], bucket);
+          return { name: bucket, folder_id: 'folder', acl: {}, anonymous_access_flags: { read: publicBucket, list: false, config_read: false } };
+        }
+        assert.equal(args[args.indexOf('--bucket') + 1], bucket);
+        if (args[2] === 'put-object') {
+          assert.equal(args[args.indexOf('--acl') + 1], 'private');
+          stagedPackage = readFileSync(args[args.indexOf('--body') + 1].slice(1));
+          event('stage-package');
+        } else {
+          assert.equal(args[2], 'get-object');
+          writeFileSync(args[args.indexOf('--format') - 1], stagedPackage);
+          event('verify-package');
+        }
+        return {};
+      }
       if (args[1] === 'api-gateway') {
         if (args.includes('update')) {
           const candidate = parse(readFileSync(args[args.indexOf('--spec') + 1], 'utf8'));
@@ -38,6 +57,11 @@ function setup({ fail, baseline = false } = {}) {
       }
       if (args.includes('get-by-tag')) return tags[args[args.indexOf('--tag') + 1]];
       if (args.includes('create')) {
+        if (largePackage) {
+          assert.ok(!args.includes('--source-path'));
+          assert.equal(args[args.indexOf('--package-bucket-name') + 1], 'pravdarula-releases-fn');
+          assert.equal(args[args.indexOf('--package-object-name') + 1], `functions/${hash(stagedPackage)}.zip`);
+        }
         // This proves Gateway no longer follows $latest before candidate creation.
         assert.equal(live.paths['/api/health'].get['x-yc-apigateway-integration'].tag, 'release-v1');
         event('candidate-create'); active = { ...structuredClone(version), id: 'v2' }; tags['$latest'] = active; return active;
@@ -65,7 +89,7 @@ function setup({ fail, baseline = false } = {}) {
       if (tool === 'node') { tokenFileSeen = options.env?.YDB_TOKEN_FILE; assert.ok(tokenFileSeen); assert.equal(statSync(tokenFileSeen).mode & 0o077, 0); writeFileSync(args[2], JSON.stringify({ pending: [], planHash: 'migration-plan', needsSchemaApproval: false })); return; }
       if (tool === 'npm') { writeFileSync('.output/public/_shell.html', 'new entry'); writeFileSync('.output/public/assets/new.js', 'new script'); }
       if (tool === 'bash') {
-        writeFileSync('yandex-api/pravdarula-api.zip', 'new archive');
+        writeFileSync('yandex-api/pravdarula-api.zip', largePackage ? Buffer.alloc(3_600_000, 65) : 'new archive');
       }
     },
   };
@@ -145,4 +169,64 @@ test('the release uses the build directory that actually contains the SPA shell'
     assert.equal(resolveSpaOutput(), '.output/public', 'the legacy layout keeps priority');
     assert.equal(SPA_OUTPUT_CANDIDATES.includes('dist/client'), true);
   } finally { process.chdir(cwd); rmSync(root, { recursive: true }); }
+});
+
+const commandError = stderr => Object.assign(new Error('yc exited'), { stderr });
+const deadline = 'rpc error: code = DeadlineExceeded desc = context deadline exceeded';
+const discovery = 'ERROR: failed to initialize SDK: build endpoints resolver: list api endpoints: ' + deadline;
+
+test('yc retries synchronous version reads and asynchronous object metadata reads', async () => {
+  let reads = 0;
+  assert.equal(runYcWithRetry(['serverless', 'function', 'version', 'get-by-tag'], () => {
+    if (++reads === 1) throw commandError(deadline);
+    return 'version';
+  }), 'version');
+  let heads = 0;
+  assert.equal(await runYcWithRetry(['storage', 's3api', 'head-object'], async () => {
+    if (++heads < 3) throw commandError(discovery);
+    return 'metadata';
+  }), 'metadata');
+  assert.equal(reads, 2);
+  assert.equal(heads, 3);
+});
+
+test('yc repeats a write only after explicit SDK initialization failure', () => {
+  const create = ['serverless', 'function', 'version', 'create'];
+  let attempts = 0;
+  assert.equal(runYcWithRetry(create, () => {
+    if (++attempts === 1) throw commandError(discovery);
+    return 'created';
+  }), 'created');
+  assert.equal(attempts, 2);
+  attempts = 0;
+  assert.throws(() => runYcWithRetry(create, () => { attempts++; throw commandError(deadline); }));
+  assert.equal(attempts, 1);
+});
+
+test('yc stops after three read timeouts and immediately on permission errors', async () => {
+  const read = ['storage', 's3api', 'head-object'];
+  let attempts = 0;
+  await assert.rejects(runYcWithRetry(read, async () => { attempts++; throw commandError(deadline); }));
+  assert.equal(attempts, 3);
+  attempts = 0;
+  assert.throws(() => runYcWithRetry(read, () => { attempts++; throw commandError('PermissionDenied'); }));
+  assert.equal(attempts, 1);
+});
+
+test('large Function packages are verified in private storage before candidate creation', async () => {
+  const f = setup({ largePackage: true });
+  try {
+    await runRelease(f.env, f.options);
+    assert.ok(f.commands.indexOf('stage-package') >= 0);
+    assert.ok(f.commands.indexOf('verify-package') > f.commands.indexOf('stage-package'));
+    assert.ok(f.commands.indexOf('candidate-create') > f.commands.indexOf('verify-package'));
+  } finally { f.cleanup(); }
+});
+
+test('a public package bucket stops the release before any cloud writes', async () => {
+  const f = setup({ largePackage: true, publicBucket: true });
+  try {
+    await assert.rejects(runRelease(f.env, f.options), /private, same-folder bucket/);
+    assert.deepEqual(f.commands, []);
+  } finally { f.cleanup(); }
 });

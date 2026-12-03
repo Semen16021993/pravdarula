@@ -51,8 +51,11 @@ export function candidateArgs(before, archive, description) {
   const supported = ['runtime', 'entrypoint', 'resources', 'execution_timeout', 'service_account_id', 'environment', 'secrets', 'concurrency', 'log_options', 'metadata_options'];
   for (const key of Object.keys(config)) if (!supported.includes(key)) throw Error('Unsupported Function creation setting: ' + key);
   if (Object.keys(v.resources).some(k => k !== 'memory') || !/^\d+$/.test(String(v.resources.memory))) throw Error('Unsupported function resources');
+  const source = typeof archive === 'string'
+    ? ['--source-path', archive]
+    : ['--package-bucket-name', archive.bucket, '--package-object-name', archive.key];
   const args = ['serverless', 'function', 'version', 'create', '--function-id', v.function_id,
-    '--source-path', archive, '--runtime', v.runtime, '--entrypoint', v.entrypoint,
+    ...source, '--runtime', v.runtime, '--entrypoint', v.entrypoint,
     '--memory', String(v.resources.memory) + 'B', '--execution-timeout', v.execution_timeout,
     '--service-account-id', v.service_account_id, '--description', description, '--format', 'json'];
   if (v.concurrency) args.push('--concurrency', String(v.concurrency));

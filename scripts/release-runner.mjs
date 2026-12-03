@@ -8,14 +8,42 @@ import { planChanges, parseGitPaths, backendDependencies, backendEndpoints, asse
 import { normalize, verifyFunction, assertSameFunction, candidateArgs, gatewaySpec, assertGateway, gatewayTags, pinGateway, writeGateway, equal, sameDeployedGateway, comparableGateway, assertEndpoints, assertReadOnlyProbe } from './release-safety.mjs';
 import { contentType, savePending, recoverRelease } from './release-recovery.mjs';
 
+const functionArchive = 'yandex-api/pravdarula-api.zip';
+const directUploadLimit = 3_500_000;
+
 const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
 // The SPA build directory depends on the installed Vite/TanStack config version; accept any layout that produced the shell.
 export const SPA_OUTPUT_CANDIDATES = ['.output/public', 'dist/client'];
 export function resolveSpaOutput(candidates = SPA_OUTPUT_CANDIDATES, exists = existsSync) {
   return candidates.find(dir => exists(join(dir, '_shell.html'))) ?? null;
 }
+const readOnlyYcOperations = new Set([
+  'serverless api-gateway get', 'serverless api-gateway get-spec',
+  'serverless function get', 'serverless function version get', 'serverless function version get-by-tag',
+  'storage bucket get', 'storage s3api get-object', 'storage s3api head-object', 'storage s3api list-objects-v2',
+]);
+
+// Endpoint discovery can time out before yc sends the requested operation.
+export function runYcWithRetry(args, execute, attempt = 1) {
+  const retry = error => {
+    const stderr = String(error.stderr ?? '');
+    const operation = args.slice(0, args[2] === 'version' ? 4 : 3).join(' ');
+    const timedOut = /DeadlineExceeded|context deadline exceeded/i.test(stderr) || error.code === 'ETIMEDOUT';
+    const beforeDispatch = /^ERROR: (?:execute command: run command: )?failed to initialize SDK: build endpoints resolver: list api endpoints:[^\r\n]*(?:DeadlineExceeded|context deadline exceeded)/im.test(stderr);
+    if (attempt >= 3 || !timedOut || (!beforeDispatch && !readOnlyYcOperations.has(operation))) throw error;
+    console.warn(`Yandex CLI connection timed out. Retrying (${attempt + 1}/3).`);
+    return runYcWithRetry(args, execute, attempt + 1);
+  };
+  let result;
+  try { result = execute(); } catch (error) { return retry(error); }
+  return result instanceof Promise ? result.catch(retry) : result;
+}
+
 export function makeAdapter(env, directory) {
-  const command = (tool, args, options = {}) => execFileSync(tool, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 180000, ...options });
+  const command = (tool, args, options = {}) => {
+    const execute = () => execFileSync(tool, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 180000, ...options });
+    return tool === 'yc' ? runYcWithRetry(args, execute) : execute();
+  };
   const cloud = args => {
     const output = command('yc', [...args, '--retry', '0', '--no-cli-auto-prompt']).trim();
     return output ? JSON.parse(output) : {};
@@ -50,7 +78,8 @@ export function makeAdapter(env, directory) {
       } while (token);
     },
     metadata: async key => {
-      const { stdout } = await execFileAsync('yc', ['storage', 's3api', 'head-object', '--bucket', env.YC_BUCKET, '--key', key, '--format', 'json', '--retry', '0', '--no-cli-auto-prompt'], { timeout: 180000 });
+      const args = ['storage', 's3api', 'head-object', '--bucket', env.YC_BUCKET, '--key', key, '--format', 'json', '--retry', '0', '--no-cli-auto-prompt'];
+      const { stdout } = await runYcWithRetry(args, () => execFileAsync('yc', args, { timeout: 180000 }));
       const head = JSON.parse(stdout);
       const field = name => head[name] ?? head[name[0].toLowerCase() + name.slice(1)] ?? head[name.replace(/[A-Z]/g, (c, i) => (i ? '_' : '') + c.toLowerCase())];
       const type = field('ContentType');
@@ -184,13 +213,26 @@ export async function runRelease(env = process.env, testing = {}) {
     if (!assets) throw Error('No frontend hash baseline');
     const metadata = Object.fromEntries(Object.keys(assets).map(key => [key, { type: contentType(key), cache: key === 'index.html' || key === '_shell.html' ? 'no-cache,max-age=0' : /^assets\//.test(key) ? 'public,max-age=31536000,immutable' : 'public,max-age=300' }]));
     if (plan.backend) execute('bash', ['yandex-api/build.sh'], { stdio: 'inherit' });
-    const backendHash = plan.backend ? hash(readFileSync('yandex-api/pravdarula-api.zip')) : previous?.backendHash;
+    const archive = plan.backend ? readFileSync(functionArchive) : null;
+    const backendHash = archive ? hash(archive) : previous?.backendHash;
+    let source = functionArchive;
+    if (archive && archive.length > directUploadLimit) {
+      // Larger packages contain the paid documents. Only use the private bucket for this Function.
+      const bucket = `pravdarula-releases-${env.YC_FUNCTION_ID}`;
+      const info = adapter.cloud(['storage', 'bucket', 'get', bucket, '--full', '--format', 'json']);
+      const flags = info.anonymous_access_flags;
+      if (bucket === env.YC_BUCKET || info.name !== bucket || info.folder_id !== normalize(functionResource).folder_id
+          || flags?.read !== false || flags?.list !== false || flags?.config_read !== false
+          || !info.acl || Object.keys(info.acl).length || info.policy) {
+        throw Error('Function packages require a private, same-folder bucket with default ACL and no policy: ' + bucket);
+      }
+      source = { bucket, key: `functions/${backendHash}.zip` };
+    }
     if (plan.backend || plan.gateway || migrationCheck.pending.length) {
       console.log('Backend/Gateway/database changes detected. Candidate API will be checked before activation; production health/auth and published assets will be checked after activation.');
     }
     if (migrationCheck.pending.length) console.log(`Applying validated backward-compatible YDB migrations: ${migrationCheck.pending.join(', ')}`);
     checkpoint(commit);
-    const archiveHash = plan.backend ? hash(readFileSync('yandex-api/pravdarula-api.zip')) : null;
     const latestGateway = gatewaySpec(adapter.gateway ? adapter.gateway(env.YC_GATEWAY_ID) : adapter.cloud(['serverless', 'api-gateway', 'get', env.YC_GATEWAY_ID, '--format', 'json']));
     if (!equal(latestGateway, oldGateway)) throw Error('Gateway changed during preflight');
     assertSameFunction(before, adapter.cloud(['serverless', 'function', 'version', 'get', before.id, '--format', 'json']));
@@ -227,9 +269,21 @@ export async function runRelease(env = process.env, testing = {}) {
     let active = before;
     let newTag = mustPin ? previousTag : tags[0];
     if (plan.backend) {
-      if (hash(readFileSync('yandex-api/pravdarula-api.zip')) !== archiveHash) throw Error('API archive changed');
+      if (hash(readFileSync(functionArchive)) !== backendHash) throw Error('API archive changed');
+      if (typeof source !== 'string') {
+        phase('candidate-package-upload');
+        const target = ['--bucket', source.bucket, '--key', source.key];
+        adapter.cloud(['storage', 's3api', 'put-object', ...target, '--body', '@' + functionArchive, '--acl', 'private', '--content-type', 'application/zip', '--format', 'json']);
+        const checkFile = join(directory, 'package-check.zip');
+        try {
+          adapter.cloud(['storage', 's3api', 'get-object', ...target, checkFile, '--format', 'json']);
+          if (hash(readFileSync(checkFile)) !== backendHash) throw Error('Stored Function archive checksum mismatch');
+        } finally {
+          if (existsSync(checkFile)) unlinkSync(checkFile);
+        }
+      }
       phase('candidate-create');
-      const created = adapter.cloud(candidateArgs(before, 'yandex-api/pravdarula-api.zip', `Pravdarula ${commit}`));
+      const created = adapter.cloud(candidateArgs(before, source, `Pravdarula ${commit}`));
       if (!created.id) throw Error('Candidate version ID missing; inspect cloud operations before recovery');
       pending.candidateVersion = created.id; phase('candidate-readback');
       active = adapter.cloud(['serverless', 'function', 'version', 'get', created.id, '--format', 'json']);
