@@ -19,7 +19,7 @@ export function canonicalSchema(raw) {
   schema.columns = s.columns.map(c => ({ ...c, type: typeName(c.type) })).sort((a, b) => a.name.localeCompare(b.name));
   schema.indexes = (s.indexes || []).map(index => {
     if (!index.name) throw Error('Index name missing');
-    return index;
+    return stripIndexVolatile(index);
   }).sort((a, b) => a.name.localeCompare(b.name));
   return stable(schema);
 }
@@ -32,7 +32,16 @@ export function assertBaselineContract(schema, baseline) {
     for (const [name, type] of Object.entries(baseline.typeConstraints?.[table] || {})) if (s.columns.find(c => c.name === name)?.type !== type) throw Error(`YDB type mismatch: ${table}.${name}, expected ${type}`);
   }
 }
+// YDB reports index storage size; it grows with every order and says nothing about structure.
+const INDEX_VOLATILE = ['size_bytes'];
+function stripIndexVolatile(index) {
+  return Object.fromEntries(Object.entries(index || {}).filter(([key]) => !INDEX_VOLATILE.includes(key)));
+}
+export function withoutVolatile(tables) {
+  return Object.fromEntries(Object.entries(tables || {}).map(([name, t]) => [name, t && Array.isArray(t.indexes) ? { ...t, indexes: t.indexes.map(stripIndexVolatile) } : t]));
+}
 export function assertAcceptedSchema(actual, accepted) {
+  actual = withoutVolatile(actual); accepted = withoutVolatile(accepted);
   if (equal(actual, accepted)) return;
   const lines = describeSchemaDrift(actual, accepted);
   const shown = lines.slice(0, 12).map(line => `\n  - ${line}`).join('');
@@ -50,6 +59,7 @@ export function leafDiff(a, b, path = '') {
   return keys.flatMap(k => leafDiff(a[k], b[k], path ? `${path}.${k}` : k));
 }
 export function describeSchemaDrift(actual, accepted) {
+  actual = withoutVolatile(actual); accepted = withoutVolatile(accepted);
   const lines = [];
   const short = value => {
     const text = JSON.stringify(value);

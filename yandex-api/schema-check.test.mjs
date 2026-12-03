@@ -31,3 +31,9 @@ test('nested YDB issue details identify a missing migration journal table', () =
   assert.equal(isMissingYdbTableError(missing), true);
   assert.equal(isMissingYdbTableError({ message: 'Unavailable', issues: [{ message: 'network timeout' }] }), false);
 });
+
+test('index storage size growth is not schema drift, index columns still are', () => {
+  const idx = extra => ({ ...schema, indexes: [{ name: 'by_user', index_columns: ['user_id'], ...extra }] });
+  assert.doesNotThrow(() => assertAcceptedSchema({ users: idx({ size_bytes: '774' }) }, { users: idx({ size_bytes: '282' }) }));
+  assert.throws(() => assertAcceptedSchema({ users: idx({ index_columns: ['email'] }) }, { users: idx({}) }), /drift/);
+});
