@@ -152,9 +152,9 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
           <Button variant="outline" size="sm" onClick={() => set({ mode: "complex", stage: s.stage ?? 1, step: "offer" })}>План действий</Button>
           <Button variant="ghost" size="sm" onClick={onIntroduction}>Знакомство</Button>
         </div>}
-        {s.step !== "mode" && s.step !== "cabinet" && (
+        {s.step !== "cabinet" && (
           <div className="mb-6 flex items-center gap-4">
-            {s.step !== "paid" && <Button variant="ghost" size="sm" onClick={back}><ArrowLeft /> Назад</Button>}
+            {s.step !== "paid" && s.step !== "mode" && <Button variant="ghost" size="sm" onClick={back}><ArrowLeft /> Назад</Button>}
             <div className="flex min-w-0 flex-1 gap-2">
               {["Режим", "Стадия", "Анкета", s.mode === "complex" ? "Roadmap" : "Документы", "Готово"].map((l, i) => (
                 <Button key={l} type="button" variant="ghost" disabled={!canOpen(i)} onClick={() => { const step = steps[i]; if (step) set({ step }); }} aria-label={l} aria-current={i === idx ? "step" : undefined}
