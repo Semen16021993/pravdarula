@@ -386,6 +386,8 @@ function CatalogStep({ s, set, onPaid, preview }: P) {
   );
 }
 
+const ROADMAP_TITLES: Record<Stage, string> = { 1: "До вызова в ГИБДД", 2: "Перед визитом в ГИБДД", 3: "Подготовка к суду" };
+
 function RoadmapView({ stage, locked, onDoc }: { stage: Stage; locked: boolean; onDoc?: (id: string) => void }) {
   const groups = roadmapFrom(stage);
   let n = 0;
@@ -394,7 +396,7 @@ function RoadmapView({ stage, locked, onDoc }: { stage: Stage; locked: boolean; 
       {groups.map((g) => (
         <div key={g.stage}>
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            Стадия {g.stage} · {STAGES.find((x) => x.id === g.stage)?.short}
+            {ROADMAP_TITLES[g.stage]}
           </h2>
           <ol className="relative space-y-6 border-l-2 border-primary/30 pl-5 sm:pl-8">
             {g.steps.map((st, i) => {
