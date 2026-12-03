@@ -1,6 +1,6 @@
 # Production release
 
-- [ ] Publish the current build to pravdarula.ru: frontend-only release (logo, empty questionnaire with hints, Yandex Metrika). 32 frontend and 77 release tests pass; the planner reports frontend=true, backend/gateway/migrations=false, no unreviewed paths. Awaiting the owner's Mac run of `cd ~/Desktop/pravdarula && git pull --ff-only origin main && ./deploy-yandex.sh`.
+- [ ] Publish the current build to pravdarula.ru: frontend-only release (complex price line now reads "от 7 990 ₽ за комплекс"). 32 frontend and 78 release tests pass; the planner reports frontend=true, backend/gateway/migrations=false, no unreviewed paths. Awaiting the owner's Mac run of `cd ~/Desktop/pravdarula && git pull --ff-only origin main && ./deploy-yandex.sh`.
 
 # Header logo
 - [x] Replace text branding with the uploaded transparent logo in login, introduction and constructor; phone/desktop constructor and introduction verified, mobile next action visible; no deployment.
