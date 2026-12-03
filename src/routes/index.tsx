@@ -43,7 +43,10 @@ function DocumentEntry() {
         return response.json();
       })
       .then((data: { user?: CurrentUser | null }) => {
-        if (active) setUser(data.user ?? null);
+        if (!active) return;
+        // Return from Yandex Pay ("Вернуться в магазин") skips the introduction.
+        if (data.user && new URLSearchParams(window.location.search).has("order")) setStarted(true);
+        setUser(data.user ?? null);
       })
       .catch(() => {
         if (active) setUser(null);

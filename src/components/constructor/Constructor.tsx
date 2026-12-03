@@ -103,7 +103,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
         const r = await checkPayment({ data: { orderId } });
         if (r.status === "paid" && r.mode && r.stage) {
           setPurchases((await loadCabinet(userId)).purchases);
-          setS((x) => ({ ...x, mode: r.mode, stage: r.stage, purchased: r.docs, cart: [], status: "paid", step: "paid" }));
+          setS((x) => ({ ...x, mode: r.mode, stage: r.stage, purchased: r.docs, cart: [], status: "paid", step: "cabinet" }));
           setChecking(null); return;
         }
         if (r.status === "failed") { setChecking("fail"); setS((x) => ({ ...x, status: "failed" })); return; }
