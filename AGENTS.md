@@ -33,6 +33,7 @@ use the editor.
 - Use a shared DocumentCard with descriptions from a browser-safe catalog module wherever individual documents appear; this keeps flip behavior and fixed-size internal scrolling consistent without affecting purchase or download actions.
 - Use shared ComplexDownloads for paid results and cabinet purchases; the original preparation PDF and remaining materials must have the same delivery layout in both views.
 - Use shared BrochureCover with CDN pointers extracted from each original file's first page; thumbnails stay consistent across paid material lists without exposing complete documents.
+- Use shared BrandLogo with a transparent CDN asset in login, introduction and constructor headers; fixed image dimensions keep branding consistent without shifting navigation.
 - Scope responsive controls to app-shell, use zero-minimum content tracks and container queries for document layouts; nested documents must fit their available width rather than the viewport alone.
 - Size mobile introduction media against small viewport height and keep its actions sticky with safe-area clearance; browser bars must not hide navigation or force smaller body text.
 - Personal cabinet: login (email one-time code) gates / before Onboarding; per-user form and purchases live in the cabinets table, localStorage is only a per-user cache — so documents can be re-downloaded on any device.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "./BrandLogo";
 import evidenceImage from "@/assets/onboarding-evidence.jpg";
 import stageImage from "@/assets/onboarding-stage.jpg";
 import planImage from "@/assets/onboarding-plan.jpg";
@@ -54,7 +55,7 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
     <div className="app-shell onboarding-shell min-h-svh">
       <header className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-4 py-4 sm:flex sm:justify-between sm:px-8 sm:py-5">
         <div className="min-w-0 leading-tight">
-          <span className="block font-serif text-xl font-bold text-heading">Право Руля</span>
+          <BrandLogo />
           <span className="text-xs text-muted-foreground">ст. 12.27 ч. 2 КоАП РФ</span>
         </div>
         <span className="shrink-0 text-sm text-muted-foreground" aria-label={`Шаг ${step + 1} из 3`}>0{step + 1} / 03</span>

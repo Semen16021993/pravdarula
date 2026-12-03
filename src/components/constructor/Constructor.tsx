@@ -17,6 +17,7 @@ import { deliveryFor, purchasedDocumentCount } from "@/lib/document-delivery";
 import { MaterialDownloads } from "./MaterialDownloads";
 import { FileDownloadButton } from "./FileDownloadButton";
 import { ComplexDownloads } from "./ComplexDownloads";
+import { BrandLogo } from "./BrandLogo";
 
 type Step = "mode" | "stage" | "form" | "offer" | "paid" | "cabinet";
 type OrderStatus = "draft" | "pending" | "paid" | "failed";
@@ -136,7 +137,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
     <div className="app-shell min-h-svh">
       <header className="app-header mx-4 mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-card px-4 py-3 shadow-soft sm:mx-auto sm:flex sm:max-w-6xl sm:justify-between sm:px-6 sm:py-4">
         <Button variant="ghost" onClick={reset} className="h-auto min-w-0 flex-col items-start gap-0 whitespace-normal p-0 text-left leading-tight hover:bg-transparent">
-          <span className="block font-serif text-lg font-bold text-heading">Право Руля</span>
+          <BrandLogo />
           <span className="font-normal text-xs text-muted-foreground"><span className="hidden sm:inline">конструктор документов · </span><span className="whitespace-nowrap">ст. 12.27 ч. 2</span></span>
         </Button>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">

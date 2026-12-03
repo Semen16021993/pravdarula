@@ -3,6 +3,7 @@ import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BrandLogo } from "./BrandLogo";
 
 async function postAuth(path: string, payload: Record<string, string>) {
   const response = await fetch(path, {
@@ -59,7 +60,7 @@ export function Login() {
   return (
     <div className="app-shell flex min-h-svh items-center justify-center px-4 py-6 sm:py-10">
       <div className="panel w-full max-w-md">
-        <span className="block font-serif text-2xl font-bold text-heading">Право Руля</span>
+        <BrandLogo />
         <span className="text-xs text-muted-foreground">личный кабинет · ст. 12.27 ч. 2</span>
         {!sent ? (
           <form onSubmit={send} className="mt-6">

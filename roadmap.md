@@ -1,3 +1,6 @@
+# Header logo
+- [x] Replace text branding with the uploaded transparent logo in login, introduction and constructor; phone/desktop constructor and introduction verified, mobile next action visible; no deployment.
+
 # Live Yandex Pay
 - [x] Prepare and test an explicit sandbox-to-live release transition with pinned Lockbox binding and existing rollback; 95 local release/schema tests passed, no cloud writes.
 - [ ] Activate and verify real paid delivery on Yandex; owner has generated the live key and entered Callback URL, but the key is not yet in Lockbox. Await secret/version IDs, runtime access, Mac deployment and a real payment verification.
