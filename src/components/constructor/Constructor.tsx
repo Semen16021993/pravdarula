@@ -156,7 +156,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
           <div className="mb-6 flex items-center gap-4">
             {s.step !== "paid" && s.step !== "mode" && <Button variant="ghost" size="sm" onClick={back}><ArrowLeft /> Назад</Button>}
             <div className="flex min-w-0 flex-1 gap-2">
-              {["Режим", "Стадия", "Анкета", s.mode === "complex" ? "Roadmap" : "Документы", "Готово"].map((l, i) => (
+              {["Режим", "Стадия", "Анкета", s.mode === "complex" ? "Дорожная карта" : "Документы", "Готово"].map((l, i) => (
                 <Button key={l} type="button" variant="ghost" disabled={!canOpen(i)} onClick={() => { const step = steps[i]; if (step) set({ step }); }} aria-label={l} aria-current={i === idx ? "step" : undefined}
                   className="group h-auto min-w-0 flex-1 flex-col items-stretch justify-center gap-0 rounded-sm p-0 text-left font-normal hover:bg-transparent disabled:opacity-100 disabled:cursor-default">
                   <span aria-hidden="true" className={`block h-1.5 w-full shrink-0 rounded-full transition-colors ${i <= idx ? "bg-primary" : "bg-border"}`} />
@@ -440,7 +440,7 @@ function ComplexStep({ s, set, onPaid, preview }: P) {
           <div className="panel mb-4">
             <h3 className="text-lg font-bold">В комплекс входит</h3>
             <ul className="mt-3 space-y-2 text-sm">
-              <li className="flex gap-2"><Check className="size-4 shrink-0 text-primary" /> Персональный Roadmap</li>
+              <li className="flex gap-2"><Check className="size-4 shrink-0 text-primary" /> Персональная дорожная карта</li>
               <li className="flex gap-2"><Check className="size-4 shrink-0 text-primary" /> {items.length} документов с вашими данными</li>
               <li className="flex gap-2"><Check className="size-4 shrink-0 text-primary" /> Письменная инструкция: когда, куда и как подать</li>
             </ul>
