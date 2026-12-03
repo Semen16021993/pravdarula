@@ -1,6 +1,7 @@
 import { MATERIALS, type MaterialId } from "@/lib/document-delivery";
 import { documentBlob, fileName, type FormData } from "@/lib/docgen";
 import { FileDownloadButton } from "./FileDownloadButton";
+import { BrochureCover } from "./BrochureCover";
 
 export function MaterialDownloads({ ids, form }: { ids: MaterialId[]; form: FormData }) {
   if (!ids.length) return null;
@@ -10,7 +11,7 @@ export function MaterialDownloads({ ids, form }: { ids: MaterialId[]; form: Form
       {ids.map((id) => {
         const material = MATERIALS[id];
         return <li key={id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-4">
-          <p className="min-w-0 flex-1 basis-52 font-bold">{material.title}</p>
+          <div className="flex min-w-0 flex-1 basis-52 items-center gap-3"><BrochureCover id={id} /><p className="min-w-0 font-bold">{material.title}</p></div>
           <FileDownloadButton variant="outline" label={material.extension.toUpperCase()} name={fileName(material.title, `.${material.extension}`)} generate={() => documentBlob(id, material.extension, form)} />
         </li>;
       })}
