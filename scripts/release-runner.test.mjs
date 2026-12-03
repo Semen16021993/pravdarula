@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { isAbsolute } from 'node:path';
 import { parse } from 'yaml';
 import { runRelease, runRollback, runYcWithRetry, resolveSpaOutput, SPA_OUTPUT_CANDIDATES } from './release-runner.mjs';
 import { hash, fileManifest } from './release-plan.mjs';
@@ -35,7 +36,10 @@ function setup({ fail, baseline = false, largePackage = false, publicBucket = fa
         assert.equal(args[args.indexOf('--bucket') + 1], bucket);
         if (args[2] === 'put-object') {
           assert.equal(args[args.indexOf('--acl') + 1], 'private');
-          stagedPackage = readFileSync(args[args.indexOf('--body') + 1].slice(1));
+          const body = args[args.indexOf('--body') + 1];
+          assert.ok(body.startsWith('@'));
+          assert.ok(isAbsolute(body.slice(1)), 'Yandex CLI must receive an absolute archive path');
+          stagedPackage = readFileSync(body.slice(1));
           event('stage-package');
         } else {
           assert.equal(args[2], 'get-object');

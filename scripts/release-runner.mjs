@@ -121,6 +121,8 @@ export async function runRelease(env = process.env, testing = {}) {
   const execute = testing.execute || execFileSync;
   const readGit = testing.git || git;
   const adapterFactory = testing.makeAdapter || makeAdapter;
+  // Yandex CLI resolves @FILE independently; always pass the archive as an absolute path.
+  const archivePath = resolve(functionArchive);
   const checkpoint = commit => {
     if (readGit(['rev-parse', 'HEAD']) !== commit || readGit(['status', '--porcelain'])) throw Error('Source tree/commit changed during preflight; release blocked');
   };
@@ -213,7 +215,7 @@ export async function runRelease(env = process.env, testing = {}) {
     if (!assets) throw Error('No frontend hash baseline');
     const metadata = Object.fromEntries(Object.keys(assets).map(key => [key, { type: contentType(key), cache: key === 'index.html' || key === '_shell.html' ? 'no-cache,max-age=0' : /^assets\//.test(key) ? 'public,max-age=31536000,immutable' : 'public,max-age=300' }]));
     if (plan.backend) execute('bash', ['yandex-api/build.sh'], { stdio: 'inherit' });
-    const archive = plan.backend ? readFileSync(functionArchive) : null;
+    const archive = plan.backend ? readFileSync(archivePath) : null;
     const backendHash = archive ? hash(archive) : previous?.backendHash;
     let source = functionArchive;
     if (archive && archive.length > directUploadLimit) {
@@ -269,11 +271,11 @@ export async function runRelease(env = process.env, testing = {}) {
     let active = before;
     let newTag = mustPin ? previousTag : tags[0];
     if (plan.backend) {
-      if (hash(readFileSync(functionArchive)) !== backendHash) throw Error('API archive changed');
+      if (hash(readFileSync(archivePath)) !== backendHash) throw Error('API archive changed');
       if (typeof source !== 'string') {
         phase('candidate-package-upload');
         const target = ['--bucket', source.bucket, '--key', source.key];
-        adapter.cloud(['storage', 's3api', 'put-object', ...target, '--body', '@' + functionArchive, '--acl', 'private', '--content-type', 'application/zip', '--format', 'json']);
+        adapter.cloud(['storage', 's3api', 'put-object', ...target, '--body', '@' + archivePath, '--acl', 'private', '--content-type', 'application/zip', '--format', 'json']);
         const checkFile = join(directory, 'package-check.zip');
         try {
           adapter.cloud(['storage', 's3api', 'get-object', ...target, checkFile, '--format', 'json']);
