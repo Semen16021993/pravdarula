@@ -169,7 +169,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
               <><X className="text-destructive" /> Оплата не подтверждена, документы не открыты. Можно попробовать оплатить ещё раз. <Button size="sm" variant="ghost" onClick={() => setChecking(null)}>Закрыть</Button></>}
           </div>
         )}
-        {s.step === "mode" && <ModeStep onPick={(mode) => set({ mode, step: "stage" })} />}
+        {s.step === "mode" && <ModeStep onPick={(mode) => set({ mode, step: "stage", ...(mode === "single" && !s.stage ? { stage: 1 as Stage, hasMaterials: null } : {}) })} />}
         {s.step === "stage" && <StageStep s={s} set={set} />}
         {s.step === "form" && <FormStep s={s} set={set} />}
         {s.step === "offer" && s.mode === "single" && <CatalogStep s={s} set={set} onPaid={onPaid} preview={preview} />}
