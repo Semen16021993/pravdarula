@@ -33,7 +33,44 @@ export function assertBaselineContract(schema, baseline) {
   }
 }
 export function assertAcceptedSchema(actual, accepted) {
-  if (!equal(actual, accepted)) throw Error('YDB schema drift: columns/types/PK/indexes/table options changed; inspect read-only snapshot before release');
+  if (equal(actual, accepted)) return;
+  const lines = describeSchemaDrift(actual, accepted);
+  const shown = lines.slice(0, 12).map(line => `\n  - ${line}`).join('');
+  const rest = lines.length > 12 ? `\n  - ...and ${lines.length - 12} more` : '';
+  throw Error(`YDB schema drift: columns/types/PK/indexes/table options changed; inspect read-only snapshot before release${shown}${rest}`);
+}
+// Concrete, human-readable difference between the live schema and the accepted baseline.
+// The bare "drift" message gave the operator nothing to act on; this names every table and setting that moved.
+export function describeSchemaDrift(actual, accepted) {
+  const lines = [];
+  const short = value => {
+    const text = JSON.stringify(value);
+    if (text === undefined) return 'absent';
+    return text.length > 200 ? text.slice(0, 200) + '…' : text;
+  };
+  const tables = [...new Set([...Object.keys(actual || {}), ...Object.keys(accepted || {})])].sort();
+  for (const table of tables) {
+    const live = actual?.[table], base = accepted?.[table];
+    if (!live || !base) { lines.push(`${table}: ${live ? 'present in the accepted baseline but absent in the live schema' : 'present in the live schema but absent from the accepted baseline'}`); continue; }
+    const liveColumns = new Map((live.columns || []).map(c => [c.name, c.type]));
+    const baseColumns = new Map((base.columns || []).map(c => [c.name, c.type]));
+    for (const [name, type] of liveColumns) if (!baseColumns.has(name)) lines.push(`${table}: column ${name} ${type} added in the live schema`);
+    for (const [name, type] of baseColumns) if (!liveColumns.has(name)) lines.push(`${table}: column ${name} ${type} removed from the live schema`);
+    for (const [name, type] of liveColumns) if (baseColumns.has(name) && baseColumns.get(name) !== type) lines.push(`${table}: column ${name} type ${baseColumns.get(name)} -> ${type}`);
+    if (!equal(live.primary_key, base.primary_key)) lines.push(`${table}: primary key ${short(base.primary_key)} -> ${short(live.primary_key)}`);
+    const liveIndexes = new Map((live.indexes || []).map(i => [i.name, i]));
+    const baseIndexes = new Map((base.indexes || []).map(i => [i.name, i]));
+    for (const [name, index] of liveIndexes) {
+      if (!baseIndexes.has(name)) lines.push(`${table}: index ${name} ${short(index)} added in the live schema`);
+      else if (!equal(index, baseIndexes.get(name))) lines.push(`${table}: index ${name} definition ${short(baseIndexes.get(name))} -> ${short(index)}`);
+    }
+    for (const [name, index] of baseIndexes) if (!liveIndexes.has(name)) lines.push(`${table}: index ${name} ${short(index)} removed from the live schema`);
+    for (const key of [...new Set([...Object.keys(live), ...Object.keys(base)])].sort()) {
+      if (['columns', 'primary_key', 'indexes'].includes(key)) continue;
+      if (!equal(live[key], base[key])) lines.push(`${table}: table setting ${key} ${short(base[key])} -> ${short(live[key])}`);
+    }
+  }
+  return lines;
 }
 export function isMissingYdbTableError(error) {
   // YDB nests the useful 'table does not exist' diagnostic inside issues; String(error) alone loses it.

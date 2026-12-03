@@ -24,6 +24,11 @@ test('first release never silently assumes a baseline', () => {
 test('unknown files fail into an explicit review instead of silently skipping', () => {
   assert.deepEqual(planChanges(['new-infrastructure.conf'], true).unknown, ['new-infrastructure.conf']);
 });
+test('the read-only schema drift tool is reviewed release tooling, not new infrastructure', () => {
+  const p = planChanges(['scripts/schema-drift.mjs', 'scripts/schema-drift.test.mjs'], true);
+  assert.deepEqual(p.unknown, []);
+  assert.equal(p.frontend, false); assert.equal(p.backend, false); assert.equal(p.gateway, false);
+});
 test('literal Git paths classify Cyrillic plans without approving unknown infrastructure', () => {
   const paths = parseGitPaths('.lovable/plan/единый-деплой-на-yandex.md\0new-infrastructure.conf\0');
   assert.deepEqual(paths, ['.lovable/plan/единый-деплой-на-yandex.md', 'new-infrastructure.conf']);

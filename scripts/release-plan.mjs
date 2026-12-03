@@ -31,7 +31,7 @@ export function planChanges(paths, hasBaseline, backendSources = []) {
       if (/^src\/lib\/(catalog|.*\.shared)\./.test(p)) plan.backend = true;
     } else if (/^(package|bun\.lock|tsconfig)/.test(p)) plan.frontend = plan.backend = true;
     else if (/^(docs\/|\.lovable\/|.*\.md$|\.gitignore$|deploy-yandex\.sh$|\.deploy-yandex\.env\.example$)/.test(p)) { /* reviewed docs/bootstrap */ }
-    else if (/^scripts\/(release-(plan|cli|safety|runner|recovery)(\.test)?\.mjs|verify-(function-config|production-demo\.test)\.mjs)$/.test(p)) { /* reviewed release tooling */ }
+    else if (/^scripts\/(release-(plan|cli|safety|runner|recovery)(\.test)?\.mjs|schema-drift(\.test)?\.mjs|verify-(function-config|production-demo\.test)\.mjs)$/.test(p)) { /* reviewed release tooling */ }
     else { plan.unknown.push(p); plan.frontend = plan.backend = plan.gateway = true; }
   }
   return plan;
