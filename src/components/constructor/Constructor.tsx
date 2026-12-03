@@ -157,11 +157,11 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
             {s.step !== "paid" && <Button variant="ghost" size="sm" onClick={back}><ArrowLeft /> Назад</Button>}
             <div className="flex min-w-0 flex-1 gap-2">
               {["Режим", "Стадия", "Анкета", s.mode === "complex" ? "Roadmap" : "Документы", "Готово"].map((l, i) => (
-                <button key={l} type="button" disabled={!canOpen(i)} onClick={() => set({ step: steps[i]! })} aria-current={i === idx ? "step" : undefined}
-                  className="group min-w-0 flex-1 rounded-sm text-left enabled:cursor-pointer disabled:cursor-default">
-                  <div className={`h-1.5 rounded-full transition-colors ${i <= idx ? "bg-primary" : canOpen(i) ? "bg-primary/40 group-hover:bg-primary/70" : "bg-border"}`} />
+                <Button key={l} type="button" variant="ghost" disabled={!canOpen(i)} onClick={() => { const step = steps[i]; if (step) set({ step }); }} aria-label={l} aria-current={i === idx ? "step" : undefined}
+                  className="group h-auto min-w-0 flex-1 flex-col items-stretch justify-center gap-0 rounded-sm p-0 text-left font-normal hover:bg-transparent disabled:opacity-100 disabled:cursor-default">
+                  <span aria-hidden="true" className={`block h-1.5 w-full shrink-0 rounded-full transition-colors ${i <= idx ? "bg-primary" : "bg-border"}`} />
                   <span className={`mt-1 hidden text-xs sm:block ${i === idx ? "font-semibold text-heading" : canOpen(i) ? "text-primary group-hover:underline" : "text-muted-foreground"}`}>{l}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
