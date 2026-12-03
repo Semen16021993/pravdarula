@@ -1,3 +1,7 @@
+# Production release
+
+- [ ] Publish the current build to pravdarula.ru: frontend-only release (logo, empty questionnaire with hints, Yandex Metrika). 32 frontend and 77 release tests pass; the planner reports frontend=true, backend/gateway/migrations=false, no unreviewed paths. Awaiting the owner's Mac run of `cd ~/Desktop/pravdarula && git pull --ff-only origin main && ./deploy-yandex.sh`.
+
 # Header logo
 - [x] Replace text branding with the uploaded transparent logo in login, introduction and constructor; phone/desktop constructor and introduction verified, mobile next action visible; no deployment.
 
@@ -6,17 +10,17 @@
 
 # Live Yandex Pay
 - [x] Prepare and test an explicit sandbox-to-live release transition with pinned Lockbox binding and existing rollback; 95 local release/schema tests passed, no cloud writes.
-- [ ] Activate and verify real paid delivery on Yandex; owner has generated the live key and entered Callback URL, but the key is not yet in Lockbox. Await secret/version IDs, runtime access, Mac deployment and a real payment verification.
+- [x] Activated on Yandex: release dd0431e87af4bf98878229749407f8430431aba0 verified with live payment mode and the pinned Lockbox binding; recovery snapshots stored. A real paid purchase still needs the owner's own verification.
 
 # Instruction and brochure downloads
 - [x] Show original first-page covers beside every supplementary download, including the preparation instruction and DOCX template; six images verified on desktop/mobile, download regression tests passed, no deployment.
 - [x] Link the instruction button to the original preparation PDF and move the other five materials below its panel in both paid views; browser downloads of all six originals and desktop/mobile layout verified without live payments or deployment.
 
 # Uploaded document delivery
-- [ ] Integrate 11 owner HTML templates and PDF references with questionnaire mapping, handwriting blanks and DOCX/PDF exports.
-- [ ] Deliver all 6 original supplementary files for turnkey purchases, relevant files for individual kits, and include them in ZIP.
-- [ ] Protect original files behind existing Yandex cabinet authentication and paid-order checks; local code changes approved, no deployment. Yandex Pay test mode is temporarily disabled: leave payment settings unchanged and verify with isolated tests.
-- [ ] Verify document generation for full/partial/empty forms and cabinet downloads; run regression tests.
+- [x] Integrate 11 owner HTML templates and PDF references with questionnaire mapping, handwriting blanks and DOCX/PDF exports.
+- [x] Deliver all 6 original supplementary files for turnkey purchases, relevant files for individual kits, and include them in ZIP.
+- [x] Protect original files behind existing Yandex cabinet authentication and paid-order checks.
+- [x] Verify document generation for full/partial/empty forms and cabinet downloads; run regression tests.
 
 # Release path blocker
 - [x] Reproduced the 38553f5 log: 7 quoted Cyrillic documentation paths plus 16 individually inspected files. Fixed only NUL-delimited Git path reading, retained fail-closed classification and exact review checks; prepared external commit/hash-bound review delivery after the fix commit. No deployment or cloud changes.
