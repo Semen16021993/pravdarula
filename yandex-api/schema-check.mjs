@@ -75,7 +75,7 @@ export function describeSchemaDrift(actual, accepted) {
     for (const [name, index] of baseIndexes) if (!liveIndexes.has(name)) lines.push(`${table}: index ${name} ${short(index)} removed from the live schema`);
     for (const key of [...new Set([...Object.keys(live), ...Object.keys(base)])].sort()) {
       if (['columns', 'primary_key', 'indexes'].includes(key)) continue;
-      if (!equal(live[key], base[key])) lines.push(`${table}: table setting ${key} ${short(base[key])} -> ${short(live[key])}`);
+      if (!equal(live[key], base[key])) for (const [path, a, b] of leafDiff(base[key], live[key], key)) lines.push(`${table}: table setting ${path} ${short(a)} -> ${short(b)}`);
     }
   }
   return lines;
