@@ -4,7 +4,8 @@ import { STAGE_DOCS, isRecommended, cartTotal, complexDocs, roadmapFrom } from "
 describe("каталог", () => {
   it("стадии 1 и 2 — по три позиции, стадия 3 — восемь судебных", () => {
     expect(STAGE_DOCS[1]).toHaveLength(3);
-    expect(STAGE_DOCS[2]).toHaveLength(3);
+    expect(STAGE_DOCS[2]).toHaveLength(5);
+    expect(STAGE_DOCS[2]).toEqual(expect.arrayContaining(["receipt", "victim_requalify_gibdd"]));
     expect(STAGE_DOCS[3]).toHaveLength(8);
   });
   it("заявление об ознакомлении в ГИБДД — один шаблон на стадиях 1 и 2", () => {
@@ -25,8 +26,7 @@ describe("каталог", () => {
     expect(roadmapFrom(2).map((g) => g.stage)).toEqual([2, 3]);
     expect(roadmapFrom(3).map((g) => g.stage)).toEqual([3]);
     expect(complexDocs(1)).toEqual(expect.arrayContaining(["receipt", "postpone_court", "objections_kit"]));
-    expect(complexDocs(2)).not.toContain("receipt");
-    expect(complexDocs(2)).not.toContain("victim_requalify_gibdd");
+    expect(complexDocs(2)).toEqual(expect.arrayContaining(["receipt", "victim_requalify_gibdd"]));
     expect(complexDocs(2)).toContain("objections_kit");
     expect(complexDocs(3)).toEqual(complexDocs(3));
   });

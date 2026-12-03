@@ -128,7 +128,7 @@ export const STAGES: { id: Stage; short: string; text: string }[] = [
 
 export const STAGE_DOCS: Record<Stage, string[]> = {
   1: ["gibdd_familiarize", "receipt", "victim_requalify_gibdd"],
-  2: ["gibdd_familiarize", "requalify_gibdd", "postpone_court"],
+  2: ["gibdd_familiarize", "requalify_gibdd", "postpone_court", "victim_requalify_gibdd", "receipt"],
   3: ["objections_kit", "speech_kit", "art29_court", "requalify_court", "terminate_court", "trace_expertise", "court_familiarize", "attach_court"],
 };
 
@@ -165,6 +165,7 @@ export const ROADMAP: Record<Stage, RoadmapStep[]> = {
   2: [
     { title: "Подайте заявление об ознакомлении", why: "Сначала увидеть дело — потом давать объяснения.", when: "До визита или в день визита", docs: ["gibdd_familiarize"] },
     { title: "Заявите ходатайство о переквалификации", why: "Просим квалифицировать по ч. 1, где нет лишения прав.", when: "При составлении протокола", docs: ["requalify_gibdd"] },
+    { title: "Возместите вред и получите заявление потерпевшего", why: "Расписка и позиция потерпевшего — доводы за ч. 1 ст. 12.27.", when: "До рассмотрения дела", docs: ["receipt", "victim_requalify_gibdd"] },
     { title: "Подготовьтесь к суду", why: "Если нужно время — просите отложить заседание.", when: "После получения повестки", docs: ["postpone_court"] },
   ],
   3: [
