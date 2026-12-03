@@ -37,9 +37,9 @@ function setup({ fail, baseline = false, largePackage = false, publicBucket = fa
         if (args[2] === 'put-object') {
           assert.equal(args[args.indexOf('--acl') + 1], 'private');
           const body = args[args.indexOf('--body') + 1];
-          assert.ok(body.startsWith('@'));
-          assert.ok(isAbsolute(body.slice(1)), 'Yandex CLI must receive an absolute archive path');
-          stagedPackage = readFileSync(body.slice(1));
+          assert.ok(isAbsolute(body), 'Yandex CLI must receive an absolute archive path');
+          assert.ok(!body.startsWith('@'), 'Yandex CLI --body expects a plain file path, not @FILE syntax');
+          stagedPackage = readFileSync(body);
           event('stage-package');
         } else {
           assert.equal(args[2], 'get-object');

@@ -275,7 +275,7 @@ export async function runRelease(env = process.env, testing = {}) {
       if (typeof source !== 'string') {
         phase('candidate-package-upload');
         const target = ['--bucket', source.bucket, '--key', source.key];
-        adapter.cloud(['storage', 's3api', 'put-object', ...target, '--body', '@' + archivePath, '--acl', 'private', '--content-type', 'application/zip', '--format', 'json']);
+        adapter.cloud(['storage', 's3api', 'put-object', ...target, '--body', archivePath, '--acl', 'private', '--content-type', 'application/zip', '--format', 'json']);
         const checkFile = join(directory, 'package-check.zip');
         try {
           adapter.cloud(['storage', 's3api', 'get-object', ...target, checkFile, '--format', 'json']);
