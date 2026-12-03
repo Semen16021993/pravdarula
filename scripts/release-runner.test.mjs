@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { parse } from 'yaml';
-import { runRelease, runRollback } from './release-runner.mjs';
+import { runRelease, runRollback, resolveSpaOutput, SPA_OUTPUT_CANDIDATES } from './release-runner.mjs';
 import { hash, fileManifest } from './release-plan.mjs';
 import { comparableGateway, functionConfig } from './release-safety.mjs';
 
@@ -131,4 +131,18 @@ test('interface changes with a stable baseline do not write Function or Gateway'
 test('a lock left by a killed release blocks all cloud operations with recovery instructions', async () => {
   const f = setup(); mkdirSync(f.state + '/lock');
   try { await assert.rejects(runRelease(f.env, f.options), /Never delete pending/); assert.equal(f.commands.length, 0); } finally { f.cleanup(); }
+});
+
+test('the release uses the build directory that actually contains the SPA shell', () => {
+  const cwd = process.cwd(), root = mkdtempSync(tmpdir() + '/spa-output-'); process.chdir(root);
+  try {
+    assert.equal(resolveSpaOutput(), null, 'nothing built yet');
+    mkdirSync('dist/client', { recursive: true });
+    writeFileSync('dist/client/_shell.html', 'new entry');
+    assert.equal(resolveSpaOutput(), 'dist/client');
+    mkdirSync('.output/public', { recursive: true });
+    writeFileSync('.output/public/_shell.html', 'legacy entry');
+    assert.equal(resolveSpaOutput(), '.output/public', 'the legacy layout keeps priority');
+    assert.equal(SPA_OUTPUT_CANDIDATES.includes('dist/client'), true);
+  } finally { process.chdir(cwd); rmSync(root, { recursive: true }); }
 });

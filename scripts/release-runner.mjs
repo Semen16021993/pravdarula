@@ -9,6 +9,11 @@ import { normalize, verifyFunction, assertSameFunction, candidateArgs, gatewaySp
 import { contentType, savePending, recoverRelease } from './release-recovery.mjs';
 
 const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
+// The SPA build directory depends on the installed Vite/TanStack config version; accept any layout that produced the shell.
+export const SPA_OUTPUT_CANDIDATES = ['.output/public', 'dist/client'];
+export function resolveSpaOutput(candidates = SPA_OUTPUT_CANDIDATES, exists = existsSync) {
+  return candidates.find(dir => exists(join(dir, '_shell.html'))) ?? null;
+}
 export function makeAdapter(env, directory) {
   const command = (tool, args, options = {}) => execFileSync(tool, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 180000, ...options });
   const cloud = args => {
@@ -168,12 +173,14 @@ export async function runRelease(env = process.env, testing = {}) {
     }
     save('plan.json', { ...plan, commit, previousVersion: before.id });
     console.log(JSON.stringify({ ...plan, commit, previousVersion: before.id, auditDirectory: directory, pendingMigrations: migrationCheck.pending }, null, 2));
+    let spaOutput = null;
     if (plan.frontend) {
       execute('npm', ['run', 'build:yandex'], { stdio: 'inherit' });
-      if (!existsSync('.output/public/_shell.html')) throw Error('SPA shell missing');
-      writeFileSync('.output/public/index.html', readFileSync('.output/public/_shell.html'));
+      spaOutput = resolveSpaOutput();
+      if (!spaOutput) throw Error(`SPA shell missing: no _shell.html in ${SPA_OUTPUT_CANDIDATES.join(' or ')}`);
+      writeFileSync(join(spaOutput, 'index.html'), readFileSync(join(spaOutput, '_shell.html')));
     }
-    const assets = plan.frontend ? assertProductionAssets('.output/public') : previous?.assets;
+    const assets = plan.frontend ? assertProductionAssets(spaOutput) : previous?.assets;
     if (!assets) throw Error('No frontend hash baseline');
     const metadata = Object.fromEntries(Object.keys(assets).map(key => [key, { type: contentType(key), cache: key === 'index.html' || key === '_shell.html' ? 'no-cache,max-age=0' : /^assets\//.test(key) ? 'public,max-age=31536000,immutable' : 'public,max-age=300' }]));
     if (plan.backend) execute('bash', ['yandex-api/build.sh'], { stdio: 'inherit' });
@@ -238,8 +245,8 @@ export async function runRelease(env = process.env, testing = {}) {
     }
     phase('frontend-upload');
     if (plan.frontend) {
-      if (!equal(assertProductionAssets('.output/public'), assets)) throw Error('Frontend changed after preflight');
-      for (const key of [...Object.keys(assets).filter(key => key !== 'index.html'), 'index.html']) adapter.upload(join('.output/public', key), key, metadata[key]);
+      if (!equal(assertProductionAssets(spaOutput), assets)) throw Error('Frontend changed after preflight');
+      for (const key of [...Object.keys(assets).filter(key => key !== 'index.html'), 'index.html']) adapter.upload(join(spaOutput, key), key, metadata[key]);
     }
     const activated = pinGateway(plan.gateway ? desired : oldGateway, newTag);
     const activationFile = join(directory, 'gateway-activate.yaml'); writeGateway(activationFile, activated);
