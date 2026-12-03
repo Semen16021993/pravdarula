@@ -1,3 +1,6 @@
+# Instruction and brochure downloads
+- [x] Link the instruction button to the original preparation PDF and move the other five materials below its panel in both paid views; browser downloads of all six originals and desktop/mobile layout verified without live payments or deployment.
+
 # Uploaded document delivery
 - [ ] Integrate 11 owner HTML templates and PDF references with questionnaire mapping, handwriting blanks and DOCX/PDF exports.
 - [ ] Deliver all 6 original supplementary files for turnkey purchases, relevant files for individual kits, and include them in ZIP.

@@ -12,10 +12,11 @@ import {
 import { DocumentCard } from "./DocumentCard";
 import { checkPayment, createPayment } from "@/lib/payments.functions";
 import { FileCabinet } from "./FileCabinet";
-import { buildInstruction, buildZip, download, emptyForm, fileName, type FormData } from "@/lib/docgen";
+import { buildZip, emptyForm, fileName, type FormData } from "@/lib/docgen";
 import { deliveryFor } from "@/lib/document-delivery";
 import { MaterialDownloads } from "./MaterialDownloads";
 import { FileDownloadButton } from "./FileDownloadButton";
+import { ComplexDownloads } from "./ComplexDownloads";
 
 type Step = "mode" | "stage" | "form" | "offer" | "paid" | "cabinet";
 type OrderStatus = "draft" | "pending" | "paid" | "failed";
@@ -471,15 +472,8 @@ function PaidStep({ s, onReset }: { s: State; onReset: () => void }) {
 
       {s.mode === "complex" ? (
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0"><FileCabinet sections={[{ docs: delivery.templates }]} form={s.form} /><MaterialDownloads ids={delivery.materials} form={s.form} /></div>
-          <div className="panel h-fit">
-            <h3 className="text-lg font-bold">Письменная инструкция</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Порядок действий, адресаты и способы подачи.</p>
-            <Button className="mt-4 w-full" onClick={() => download(buildInstruction(s.stage!, s.form), "Инструкция Право Руля")}><Download /> Скачать инструкцию</Button>
-            <div className="mt-3">
-              <ZipAllButton ids={complexDocs(s.stage!)} form={s.form} instruction={s.stage!} name="Комплекс Право Руля" />
-            </div>
-          </div>
+          <div className="min-w-0"><FileCabinet sections={[{ docs: delivery.templates }]} form={s.form} /></div>
+          <ComplexDownloads materials={delivery.materials} form={s.form} archive={<ZipAllButton ids={delivery.templates} form={s.form} instruction={s.stage ?? 1} name="Комплекс Право Руля" />} />
         </div>
       ) : (
         <div className="mt-6">
@@ -524,15 +518,9 @@ function CabinetStep({ form, email, purchases, onMore }: { form: FormData; email
                 <span className="ml-2 text-sm font-normal text-muted-foreground">от {new Date(p.at).toLocaleDateString("ru-RU")}</span>
               </h2>
               <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="min-w-0"><FileCabinet sections={[{ docs: delivery.templates }]} form={form} /><MaterialDownloads ids={delivery.materials} form={form} /></div>
+                <div className="min-w-0"><FileCabinet sections={[{ docs: delivery.templates }]} form={form} />{p.mode !== "complex" && <MaterialDownloads ids={delivery.materials} form={form} />}</div>
                 {p.mode === "complex" && (
-                  <div className="panel h-fit">
-                    <h3 className="text-lg font-bold">Письменная инструкция</h3>
-                    <Button className="mt-4 w-full" onClick={() => download(buildInstruction(p.stage, form), "Инструкция Право Руля")}><Download /> Скачать инструкцию</Button>
-                    <div className="mt-3">
-                      <ZipAllButton ids={complexDocs(p.stage)} form={form} instruction={p.stage} name="Комплекс Право Руля" />
-                    </div>
-                  </div>
+                  <ComplexDownloads materials={delivery.materials} form={form} archive={<ZipAllButton ids={complexDocs(p.stage)} form={form} instruction={p.stage} name="Комплекс Право Руля" />} />
                 )}
                 {p.mode !== "complex" && (
                   <div className="mt-4 lg:col-span-2"><ZipAllButton ids={p.docs} form={form} name="Документы Право Руля" /></div>
