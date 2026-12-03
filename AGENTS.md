@@ -39,6 +39,7 @@ use the editor.
 - Personal cabinet: login (email one-time code) gates / before Onboarding; per-user form and purchases live in the cabinets table, localStorage is only a per-user cache — so documents can be re-downloaded on any device.
 - Frontend demo requires both the Preview build flag and this project's verified hostname after hydration; lazy demo imports are eliminated by the Yandex build's false flag so production cannot load mock users or purchases.
 - Production form defaults are empty and must never import Preview fixtures; user/server values alone populate real forms to prevent synthetic data being saved to YDB.
+- Preview questionnaires also start from emptyForm and use a separate versioned cache without old demo prefills; generation fixtures remain test-only and entered values persist.
 - Universal Yandex releases use bundler dependency metadata, literal API/Gateway inventory, full Function config read-back, pinned version tags and exact-artifact compatibility evidence before activation; this prevents silent omissions or immediate $latest activation.
 - Live payment activation is an explicit release configuration transition with a pinned Lockbox binding; compare candidates against that narrow target and persist the active configuration hash, while preserving the original version for rollback.
 - Read release file lists with Git -z and NUL delimiters; literal UTF-8 paths must reach classification and exact-hash review without quotePath escaping.

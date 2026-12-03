@@ -59,10 +59,10 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
       if (raw) saved = { ...initial, ...JSON.parse(raw) };
     } catch { /* ignore */ }
     if (import.meta.env.VITE_PREVIEW_DEMO === "true" && preview) {
-      void import("@/lib/preview-cabinet").then(({ loadPreviewCabinet, demoForm }) => {
+      void import("@/lib/preview-cabinet").then(({ loadPreviewCabinet }) => {
         const cab = loadPreviewCabinet();
         setPurchases(cab.purchases);
-        setS({ ...saved, step: "cabinet", form: { ...demoForm, ...filled(cab.form) } as FormData });
+        setS({ ...saved, step: "cabinet", form: { ...emptyForm, ...cab.form } as FormData });
         setLoaded(true);
       });
       return;
@@ -251,8 +251,8 @@ function Field({ id, label, hint, value, onChange, type = "text", placeholder }:
   return (
     <div className="min-w-0">
       <Label htmlFor={id} className="font-bold text-heading">{label}</Label>
-      <Input id={id} type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="mt-1.5 min-w-0 bg-background" />
-      <p className="field-hint">{hint}</p>
+      <Input id={id} type={type} value={value} placeholder={placeholder} aria-describedby={`${id}-hint`} onChange={(e) => onChange(e.target.value)} className="mt-1.5 min-w-0 bg-background" />
+      <p id={`${id}-hint`} className="field-hint">{hint}</p>
     </div>
   );
 }
@@ -271,7 +271,7 @@ function FormStep({ s, set }: P) {
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <Field id="fio" label="ФИО" hint="Полностью, как в паспорте." value={f.fio} onChange={up("fio")} />
           <Field id="phone" label="Телефон" hint="Российский номер." placeholder="+7 (___) ___-__-__" value={f.phone} onChange={(x) => up("phone")(formatPhone(x))} type="tel" />
-          <Field id="email" label="Электронная почта" hint="Сюда придут документы." type="email" value={f.email} onChange={up("email")} />
+          <Field id="email" label="Электронная почта" hint="Укажите ваш адрес электронной почты. Купленные документы доступны в разделе «Мои документы»." type="email" value={f.email} onChange={up("email")} />
           <Field id="birthYear" label="Год рождения" hint="Четыре цифры, например 1985." value={f.birthYear} onChange={(x) => up("birthYear")(x.replace(/\D/g, "").slice(0, 4))} />
           <div className="sm:col-span-2"><Field id="address" label="Фактический адрес" hint="Где вы живёте сейчас, с индексом." value={f.address} onChange={up("address")} /></div>
           <Field id="carNumber" label="Госномер вашего автомобиля" hint="Например, А123ВС77." value={f.carNumber} onChange={(x) => up("carNumber")(x.toUpperCase())} />
@@ -294,7 +294,7 @@ function FormStep({ s, set }: P) {
         <p className="mt-1 text-sm text-muted-foreground">Найдите подразделение ГИБДД и суд в интернете. Мы не подставляем адреса сами.</p>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <Field id="gibddName" label="Подразделение ГИБДД" hint="Например: ОБ ДПС ГИБДД УМВД по г. Иваново." value={f.gibddName} onChange={up("gibddName")} />
-          <Field id="gibddAddress" label="Адрес ГИБДД" hint="Индекс, город, улица, дом." placeholder="153000, г. Иваново, ул. ..., д. ..." value={f.gibddAddress} onChange={up("gibddAddress")} />
+          <Field id="gibddAddress" label="Адрес ГИБДД" hint="Индекс, город, улица, дом. Если не знаете — оставьте пустым." value={f.gibddAddress} onChange={up("gibddAddress")} />
           <Field id="courtName" label="Суд" hint="Название суда. Если не знаете — оставьте пустым." value={f.courtName} onChange={up("courtName")} />
           <Field id="courtAddress" label="Адрес суда" hint="Индекс, город, улица, дом. Если не знаете — оставьте пустым." value={f.courtAddress} onChange={up("courtAddress")} />
         </div>
