@@ -368,8 +368,10 @@ async function recordConsent(sql: Sql, event: GatewayEvent, session: Session) {
   }
   const ip = (header(event, "x-forwarded-for").split(",")[0]?.trim() || event.requestContext?.identity?.sourceIp || "").slice(0, 64);
   const userAgent = header(event, "user-agent").slice(0, 500);
-  await sql`INSERT INTO consents (id, user_id, email, consent_version, policy_version, ip, user_agent, created_at)
-    VALUES (${randomUUID()}, ${session.userId}, ${session.email}, ${consentVersion}, ${policyVersion}, ${ip}, ${userAgent}, CurrentUtcTimestamp())`;
+  // Snapshot of the name the person entered at the moment of consent; later form edits do not change it.
+  const fio = String(body.fio ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
+  await sql`INSERT INTO consents (id, user_id, email, fio, consent_version, policy_version, ip, user_agent, created_at)
+    VALUES (${randomUUID()}, ${session.userId}, ${session.email}, ${fio}, ${consentVersion}, ${policyVersion}, ${ip}, ${userAgent}, CurrentUtcTimestamp())`;
   return json(200, { ok: true });
 }
 
@@ -380,7 +382,7 @@ function isAdminEmail(email: string): boolean {
 
 async function listConsents(sql: Sql, session: Session) {
   if (!isAdminEmail(session.email)) throw httpError(403, "Нет доступа.");
-  const result = await sql`SELECT id, user_id, email, consent_version, policy_version, ip, user_agent, CAST(created_at AS Utf8) AS created_at
+  const result = await sql`SELECT id, user_id, email, fio, consent_version, policy_version, ip, user_agent, CAST(created_at AS Utf8) AS created_at
     FROM consents ORDER BY created_at DESC LIMIT 5000`;
   return json(200, { consents: rows(result) });
 }

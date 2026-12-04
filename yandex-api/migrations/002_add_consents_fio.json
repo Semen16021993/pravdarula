@@ -1,0 +1,26 @@
+{
+  "id": "002_add_consents_fio",
+  "safety": "additive",
+  "idempotent": true,
+  "statements": [
+    "ALTER TABLE consents ADD COLUMN fio Utf8"
+  ],
+  "expectedAfter": {
+    "consents": {
+      "columns": [
+        { "name": "consent_version", "type": "Utf8" },
+        { "name": "created_at", "type": "Timestamp" },
+        { "name": "email", "type": "Utf8" },
+        { "name": "fio", "type": "Utf8?" },
+        { "name": "id", "type": "Utf8" },
+        { "name": "ip", "type": "Utf8" },
+        { "name": "policy_version", "type": "Utf8" },
+        { "name": "user_agent", "type": "Utf8" },
+        { "name": "user_id", "type": "Utf8" }
+      ],
+      "primary_key": ["id"],
+      "indexes": []
+    }
+  },
+  "recovery": "Adds one nullable column to consents; existing rows keep NULL fio and nothing else changes. If the journal shows running/failed, inspect `ydb scheme describe consents`: if fio Utf8? is present and matches expectedAfter, resume with RESUME_MIGRATION=002_add_consents_fio; never drop the column or table once it holds consent records."
+}

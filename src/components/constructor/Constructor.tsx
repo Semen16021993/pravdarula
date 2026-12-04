@@ -268,7 +268,7 @@ function FormStep({ s, set, preview }: P) {
     setConsentError("");
     if (!preview) {
       setSaving(true);
-      try { await recordConsent(CONSENT_VERSION, POLICY_VERSION); }
+      try { await recordConsent(CONSENT_VERSION, POLICY_VERSION, f.fio); }
       catch (e) { setConsentError(e instanceof Error ? e.message : "Не удалось сохранить согласие. Попробуйте ещё раз."); setSaving(false); return; }
       setSaving(false);
     }
