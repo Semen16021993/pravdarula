@@ -55,6 +55,7 @@ export interface ConsentRecord {
   id: string;
   user_id: string;
   email: string;
+  fio?: string;
   consent_version: string;
   policy_version: string;
   ip: string;
@@ -73,7 +74,7 @@ export async function loadConsents(): Promise<ConsentRecord[]> {
 
 export function consentsCsv(list: ConsentRecord[]): string {
   const cell = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["Дата и время (UTC)", "Email", "ID пользователя", "Версия согласия", "Версия политики", "IP", "Браузер/устройство", "ID записи"];
-  const body = list.map((c) => [c.created_at, c.email, c.user_id, c.consent_version, c.policy_version, c.ip, c.user_agent, c.id].map(cell).join(";"));
+  const head = ["Дата и время (UTC)", "ФИО", "Email", "ID пользователя", "Версия согласия", "Версия политики", "IP", "Браузер/устройство", "ID записи"];
+  const body = list.map((c) => [c.created_at, c.fio ?? "", c.email, c.user_id, c.consent_version, c.policy_version, c.ip, c.user_agent, c.id].map(cell).join(";"));
   return "\uFEFF" + [head.map(cell).join(";"), ...body].join("\r\n");
 }
