@@ -21,15 +21,16 @@ import { MaterialDownloads } from "./MaterialDownloads";
 import { FileDownloadButton } from "./FileDownloadButton";
 import { ComplexDownloads } from "./ComplexDownloads";
 import { BrandLogo } from "./BrandLogo";
+import { prefillQuestionnaireEmail, questionnaireErrors } from "@/lib/questionnaire";
 
 type Step = "mode" | "stage" | "form" | "offer" | "paid" | "cabinet" | "consents";
 type OrderStatus = "draft" | "pending" | "paid" | "failed";
 
 interface State {
   step: Step; mode: Mode | null; stage: Stage | null; hasMaterials: boolean | null;
-  form: FormData; consent: boolean; cart: string[]; status: OrderStatus; purchased: string[];
+  form: FormData; consent: boolean; cart: string[]; status: OrderStatus; purchased: string[]; emailInitialized: boolean;
 }
-const initial: State = { step: "mode", mode: null, stage: null, hasMaterials: null, form: emptyForm, consent: false, cart: [], status: "draft", purchased: [] };
+const initial: State = { step: "mode", mode: null, stage: null, hasMaterials: null, form: emptyForm, consent: false, cart: [], status: "draft", purchased: [], emailInitialized: false };
 const KEY = "pravo-rulya-order";
 
 function formatPhone(raw: string) {
@@ -73,11 +74,11 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
     loadCabinet(userId).then((cab) => {
       setPurchases(cab.purchases);
       // Real empty fields stay empty; server cabinet values take precedence.
-      const form = { ...emptyForm, ...filled(saved.form), ...filled(cab.form) } as FormData;
-      setS({ ...saved, form });
+      const form = prefillQuestionnaireEmail({ ...emptyForm, ...filled(saved.form), ...filled(cab.form) } as FormData, email, saved.emailInitialized);
+      setS({ ...saved, form, emailInitialized: true });
       setLoaded(true);
-    }).catch(() => { setS({ ...saved, form: { ...emptyForm, ...filled(saved.form) } as FormData }); setLoaded(true); });
-  }, [userId, preview]);
+    }).catch(() => { setS({ ...saved, form: prefillQuestionnaireEmail({ ...emptyForm, ...filled(saved.form) } as FormData, email, saved.emailInitialized), emailInitialized: true }); setLoaded(true); });
+  }, [userId, email, preview]);
   useEffect(() => { if (loaded) localStorage.setItem(key, JSON.stringify(s)); }, [s, loaded]);
   useEffect(() => {
     if (!loaded) return;
@@ -125,7 +126,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [s.step]);
 
   const set = (p: Partial<State>) => setS((x) => ({ ...x, ...p }));
-  const reset = () => setS((x) => ({ ...initial, form: { ...emptyForm, ...filled(x.form) } as FormData }));
+  const reset = () => setS((x) => ({ ...initial, emailInitialized: x.emailInitialized, form: { ...emptyForm, ...filled(x.form) } as FormData }));
 
   const steps: Step[] = ["mode", "stage", "form", "offer", "paid"];
   const documentCount = purchasedDocumentCount(purchases);
@@ -133,7 +134,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
   const idx = steps.indexOf(s.step);
   const back = () => idx > 0 && s.step !== "paid" && set({ step: steps[idx - 1]! });
   // a progress step opens only when every earlier step is complete
-  const done = [!!s.mode, !!s.stage && (s.stage !== 3 || s.hasMaterials !== null), s.consent, s.status === "paid"];
+  const done = [!!s.mode, !!s.stage && (s.stage !== 3 || s.hasMaterials !== null), s.consent && questionnaireErrors(s.form).length === 0, s.status === "paid"];
   const canOpen = (i: number) => s.step !== "paid" && i !== idx && i < 4 && done.slice(0, i).every(Boolean);
 
   return (
@@ -259,11 +260,11 @@ function StageStep({ s, set }: P) {
   );
 }
 
-function Field({ id, label, hint, value, onChange, type = "text", placeholder }: { id: string; label: string; hint: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
+function Field({ id, label, hint, value, onChange, type = "text", placeholder, required = false, invalid = false }: { id: string; label: string; hint: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string; required?: boolean; invalid?: boolean }) {
   return (
     <div className="min-w-0">
-      <Label htmlFor={id} className="font-bold text-heading">{label}</Label>
-      <Input id={id} type={type} value={value} placeholder={placeholder} aria-describedby={`${id}-hint`} onChange={(e) => onChange(e.target.value)} className="mt-1.5 min-w-0 bg-background" />
+      <Label htmlFor={id} className="font-bold text-heading">{label}{required && <span className="ml-1 text-destructive" aria-hidden="true">*</span>}</Label>
+      <Input id={id} type={type} value={value} placeholder={placeholder} required={required} aria-invalid={invalid} aria-describedby={`${id}-hint`} onChange={(e) => onChange(e.target.value)} className={`mt-1.5 min-w-0 ${invalid ? "border-destructive/50 bg-destructive/10 focus-visible:ring-destructive/50" : "bg-background"}`} />
       <p id={`${id}-hint`} className="field-hint">{hint}</p>
     </div>
   );
@@ -273,8 +274,17 @@ function FormStep({ s, set, preview }: P) {
   const f = s.form;
   const [saving, setSaving] = useState(false);
   const [consentError, setConsentError] = useState("");
+  const [attempted, setAttempted] = useState(false);
+  const errors = questionnaireErrors(f);
   const next = async () => {
     setConsentError("");
+    setAttempted(true);
+    if (errors.length) {
+      const first = errors[0];
+      if (first) document.getElementById(first)?.focus();
+      return;
+    }
+    if (!s.consent || saving) return;
     if (!preview) {
       setSaving(true);
       try { await recordConsent(CONSENT_VERSION, POLICY_VERSION, f.fio); }
@@ -288,15 +298,16 @@ function FormStep({ s, set, preview }: P) {
   return (
     <section className="max-w-3xl">
       <h1 className="text-3xl font-bold md:text-4xl">Анкета - ваши документы будут сразу заполнены реальными данными.</h1>
-      <p className="mt-2 text-muted-foreground">Не знаете ответ — оставьте поле пустым. В документе останется место, чтобы вписать от руки.</p>
+      <p className="mt-2 text-muted-foreground">ФИО, телефон, электронная почта и год рождения обязательны. Остальные поля можно оставить пустыми — в документе останется место, чтобы вписать от руки.</p>
 
       <div className="panel mt-6">
         <h2 className="text-xl font-bold">О вас</h2>
+        {attempted && errors.length > 0 && <p role="alert" className="mt-3 text-sm text-destructive">Заполните обязательные поля: ФИО, полный номер телефона, корректную электронную почту и год рождения из четырёх цифр.</p>}
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <Field id="fio" label="ФИО" hint="Полностью, как в паспорте." value={f.fio} onChange={up("fio")} />
-          <Field id="phone" label="Телефон" hint="Российский номер." placeholder="+7 (___) ___-__-__" value={f.phone} onChange={(x) => up("phone")(formatPhone(x))} type="tel" />
-          <Field id="email" label="Электронная почта" hint="Укажите ваш адрес электронной почты. Купленные документы доступны в разделе «Мои документы»." type="email" value={f.email} onChange={up("email")} />
-          <Field id="birthYear" label="Год рождения" hint="Четыре цифры, например 1985." value={f.birthYear} onChange={(x) => up("birthYear")(x.replace(/\D/g, "").slice(0, 4))} />
+          <Field id="fio" required invalid={attempted && errors.includes("fio")} label="ФИО" hint="Полностью, как в паспорте." value={f.fio} onChange={up("fio")} />
+          <Field id="phone" required invalid={attempted && errors.includes("phone")} label="Телефон" hint="Российский номер." placeholder="+7 (___) ___-__-__" value={f.phone} onChange={(x) => up("phone")(formatPhone(x))} type="tel" />
+          <Field id="email" required invalid={attempted && errors.includes("email")} label="Электронная почта" hint="Укажите ваш адрес электронной почты. Купленные документы доступны в разделе «Мои документы»." type="email" value={f.email} onChange={up("email")} />
+          <Field id="birthYear" required invalid={attempted && errors.includes("birthYear")} label="Год рождения" hint="Четыре цифры, например 1985." value={f.birthYear} onChange={(x) => up("birthYear")(x.replace(/\D/g, "").slice(0, 4))} />
           <div className="sm:col-span-2"><Field id="address" label="Фактический адрес" hint="Где вы живёте сейчас, с индексом." value={f.address} onChange={up("address")} /></div>
           <Field id="carNumber" label="Госномер вашего автомобиля" hint="Например, А123ВС77." value={f.carNumber} onChange={(x) => up("carNumber")(x.toUpperCase())} />
           {needPassport && <Field id="passport" label="Паспорт (для расписки)" hint="Серия, номер, кем и когда выдан. Нужно только для расписки." value={f.passport} onChange={up("passport")} />}

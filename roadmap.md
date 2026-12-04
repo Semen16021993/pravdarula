@@ -1,5 +1,9 @@
 # Production release
 
+# Required questionnaire fields
+- [x] Require the four personal fields shown by the owner, highlight incomplete input and block Next/progress navigation.
+- [x] Prefill the real login email once without replacing client edits; keep Preview blank. All 44 tests passed; local browser checks at 927px/390px confirmed blocked invalid input, successful progression, editable email and deletion surviving reload using intercepted API responses. No deployment or production writes; live session flow remains for post-release verification.
+
 - [ ] Publish the current build to pravdarula.ru: frontend-only release (complex price line now reads "от 7 990 ₽ за комплекс"). 32 frontend and 78 release tests pass; the planner reports frontend=true, backend/gateway/migrations=false, no unreviewed paths. Awaiting the owner's Mac run of `cd ~/Desktop/pravdarula && git pull --ff-only origin main && ./deploy-yandex.sh`.
 
 # Header logo
