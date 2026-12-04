@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Download, FileText, FolderDown, FolderOpen, Loader2, Lock, LogOut, Map, ShoppingCart, X } from "lucide-react";
-import { loadCabinet, recordConsent, saveForm, type Purchase } from "@/lib/cabinet";
+import { isAdminEmail, loadCabinet, recordConsent, saveForm, type Purchase } from "@/lib/cabinet";
+import { ConsentRegistry } from "./ConsentRegistry";
 import { CONSENT_VERSION, POLICY_VERSION, consentText, policyText } from "@/lib/legal";
 import { LegalDialog } from "./LegalDialog";
 import { Button } from "@/components/ui/button";
@@ -512,7 +513,21 @@ function PaidStep({ s, onReset }: { s: State; onReset: () => void }) {
   );
 }
 
-function CabinetStep({ form, email, purchases, onMore }: { form: FormData; email: string; purchases: Purchase[]; onMore: () => void }) {
+function CabinetStep(props: { form: FormData; email: string; purchases: Purchase[]; onMore: () => void }) {
+  const [tab, setTab] = useState<"docs" | "consents">("docs");
+  if (!isAdminEmail(props.email)) return <CabinetDocs {...props} />;
+  return (
+    <div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Button variant={tab === "docs" ? "default" : "outline"} onClick={() => setTab("docs")}>Мои документы</Button>
+        <Button variant={tab === "consents" ? "default" : "outline"} onClick={() => setTab("consents")}>Реестр согласий</Button>
+      </div>
+      {tab === "docs" ? <CabinetDocs {...props} /> : <ConsentRegistry />}
+    </div>
+  );
+}
+
+function CabinetDocs({ form, email, purchases, onMore }: { form: FormData; email: string; purchases: Purchase[]; onMore: () => void }) {
   const list = [...purchases].reverse();
   return (
     <section>

@@ -50,3 +50,30 @@ export async function recordConsent(consentVersion: string, policyVersion: strin
     body: JSON.stringify({ consentVersion, policyVersion }),
   });
 }
+
+export interface ConsentRecord {
+  id: string;
+  user_id: string;
+  email: string;
+  consent_version: string;
+  policy_version: string;
+  ip: string;
+  user_agent: string;
+  created_at: string;
+}
+
+/** Owner emails that see the consent registry; the server enforces the same list. */
+export const ADMIN_EMAILS = ["semen.vereskunov@gmail.com"];
+export const isAdminEmail = (email: string) => ADMIN_EMAILS.includes(email.trim().toLowerCase());
+
+export async function loadConsents(): Promise<ConsentRecord[]> {
+  const data = await apiRequest<{ consents?: ConsentRecord[] }>("/api/admin/consents");
+  return Array.isArray(data.consents) ? data.consents : [];
+}
+
+export function consentsCsv(list: ConsentRecord[]): string {
+  const cell = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const head = ["Дата и время (UTC)", "Email", "ID пользователя", "Версия согласия", "Версия политики", "IP", "Браузер/устройство", "ID записи"];
+  const body = list.map((c) => [c.created_at, c.email, c.user_id, c.consent_version, c.policy_version, c.ip, c.user_agent, c.id].map(cell).join(";"));
+  return "\uFEFF" + [head.map(cell).join(";"), ...body].join("\r\n");
+}

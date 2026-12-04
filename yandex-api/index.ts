@@ -373,6 +373,18 @@ async function recordConsent(sql: Sql, event: GatewayEvent, session: Session) {
   return json(200, { ok: true });
 }
 
+function isAdminEmail(email: string): boolean {
+  const list = (process.env.ADMIN_EMAILS || "semen.vereskunov@gmail.com").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return list.includes(email.trim().toLowerCase());
+}
+
+async function listConsents(sql: Sql, session: Session) {
+  if (!isAdminEmail(session.email)) throw httpError(403, "Нет доступа.");
+  const result = await sql`SELECT id, user_id, email, consent_version, policy_version, ip, user_agent, CAST(created_at AS Utf8) AS created_at
+    FROM consents ORDER BY created_at DESC LIMIT 5000`;
+  return json(200, { consents: rows(result) });
+}
+
 function payBaseUrl(): string {
   return process.env.YANDEX_PAY_ENV === "live"
     ? "https://pay.yandex.ru"
@@ -630,6 +642,12 @@ async function route(sql: Sql, token: string, event: GatewayEvent) {
     const session = await getSession(sql, event);
     if (!session) throw httpError(401, "Войдите в личный кабинет.");
     return recordConsent(sql, event, session);
+  }
+
+  if (method === "GET" && path === "/api/admin/consents") {
+    const session = await getSession(sql, event);
+    if (!session) throw httpError(401, "Войдите в личный кабинет.");
+    return listConsents(sql, session);
   }
 
   if (method === "POST" && path === "/api/payments/create") {

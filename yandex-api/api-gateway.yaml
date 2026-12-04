@@ -171,6 +171,18 @@ paths:
         tag: "$latest"
         service_account_id: ajeqeg0vt7chvaidi63g
         payload_format_version: "0.1"
+  /api/admin/consents:
+    get:
+      operationId: listConsents
+      responses:
+        '200':
+          description: Consent registry for the site owner
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: d4enekjmqshm6ri0jtjl
+        tag: "$latest"
+        service_account_id: ajeqeg0vt7chvaidi63g
+        payload_format_version: "0.1"
   /api/payments/create:
     post:
       operationId: createPayment
