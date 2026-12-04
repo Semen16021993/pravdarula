@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, Download, FileText, FolderDown, FolderOpen, Loader2, Lock, LogOut, Map, ShoppingCart, X } from "lucide-react";
+import { ArrowLeft, Check, Download, FileText, FolderDown, FolderOpen, Loader2, Lock, LogOut, Map, ShieldCheck, ShoppingCart, X } from "lucide-react";
 import { isAdminEmail, loadCabinet, recordConsent, saveForm, type Purchase } from "@/lib/cabinet";
 import { ConsentRegistry } from "./ConsentRegistry";
 import { CONSENT_VERSION, POLICY_VERSION, consentText, policyText } from "@/lib/legal";
@@ -22,7 +22,7 @@ import { FileDownloadButton } from "./FileDownloadButton";
 import { ComplexDownloads } from "./ComplexDownloads";
 import { BrandLogo } from "./BrandLogo";
 
-type Step = "mode" | "stage" | "form" | "offer" | "paid" | "cabinet";
+type Step = "mode" | "stage" | "form" | "offer" | "paid" | "cabinet" | "consents";
 type OrderStatus = "draft" | "pending" | "paid" | "failed";
 
 interface State {
@@ -145,6 +145,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
         </Button>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Button size="sm" className="h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-3" aria-label={`Мои документы${documentCount ? ` (${documentCount})` : ""}`} title="Мои документы" variant={s.step === "cabinet" ? "default" : "outline"} onClick={() => set({ step: "cabinet" })}><FolderOpen /><span className="hidden sm:inline">Мои документы{documentCount ? ` (${documentCount})` : ""}</span></Button>
+          {isAdminEmail(email) && <Button size="sm" className="h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-3" aria-label="Реестр согласий" title="Реестр согласий" variant={s.step === "consents" ? "default" : "outline"} onClick={() => set({ step: "consents" })}><ShieldCheck /><span className="hidden sm:inline">Реестр согласий</span></Button>}
           <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex"><a href="tel:+79105086284">Помощь</a></Button>
           <Button size="sm" className="h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-3" variant="ghost" onClick={signOut} title={email} aria-label="Выйти"><LogOut /><span className="hidden sm:inline">Выйти</span></Button>
         </div>
@@ -158,7 +159,7 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
           <Button variant="outline" size="sm" onClick={() => set({ mode: "complex", stage: s.stage ?? 1, step: "offer" })}>План действий</Button>
           <Button variant="ghost" size="sm" onClick={onIntroduction}>Знакомство</Button>
         </div>}
-        {s.step !== "cabinet" && (
+        {s.step !== "cabinet" && s.step !== "consents" && (
           <div className="mb-6 flex items-center gap-4">
             {s.step !== "paid" && s.step !== "mode" && <Button variant="ghost" size="sm" onClick={back}><ArrowLeft /> Назад</Button>}
             <div className="flex min-w-0 flex-1 gap-2">
@@ -185,7 +186,15 @@ export function Constructor({ userId, email, preview: requestedPreview = false, 
         {s.step === "offer" && s.mode === "single" && <CatalogStep s={s} set={set} onPaid={onPaid} preview={preview} />}
         {s.step === "offer" && s.mode === "complex" && <ComplexStep s={s} set={set} onPaid={onPaid} preview={preview} />}
         {s.step === "paid" && <PaidStep s={s} onReset={reset} />}
-        {s.step === "cabinet" && <CabinetStep form={s.form} email={email} purchases={purchases} onMore={reset} />}
+        {s.step === "cabinet" && <CabinetDocs form={s.form} email={email} purchases={purchases} onMore={reset} />}
+        {s.step === "consents" && (
+          <div>
+            <div className="mb-6 flex items-center gap-4">
+              <Button variant="ghost" size="sm" onClick={() => set({ step: "cabinet" })}><ArrowLeft /> Мои документы</Button>
+            </div>
+            <ConsentRegistry />
+          </div>
+        )}
       </main>
     </div>
   );
@@ -510,20 +519,6 @@ function PaidStep({ s, onReset }: { s: State; onReset: () => void }) {
         </div>
       </div>
     </section>
-  );
-}
-
-function CabinetStep(props: { form: FormData; email: string; purchases: Purchase[]; onMore: () => void }) {
-  const [tab, setTab] = useState<"docs" | "consents">("docs");
-  if (!isAdminEmail(props.email)) return <CabinetDocs {...props} />;
-  return (
-    <div>
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Button variant={tab === "docs" ? "default" : "outline"} onClick={() => setTab("docs")}>Мои документы</Button>
-        <Button variant={tab === "consents" ? "default" : "outline"} onClick={() => setTab("consents")}>Реестр согласий</Button>
-      </div>
-      {tab === "docs" ? <CabinetDocs {...props} /> : <ConsentRegistry />}
-    </div>
   );
 }
 
