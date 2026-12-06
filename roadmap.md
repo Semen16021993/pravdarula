@@ -1,5 +1,9 @@
 # Production release
 
+# Mobile spacing and typography
+- [x] Keep short Russian prepositions with the following word across mobile screens; leave input values and downloaded documents unchanged.
+- [x] Redistribute the last introduction screen, make Next actions full-width, tighten consent lines and payment summary. Browser checks at 320/390px and 927px: last introduction fits 664/724px heights, no horizontal overflow or runtime errors, legal links open without checking consent. All 44 tests passed; production unchanged.
+
 # Required questionnaire fields
 - [x] Require the four personal fields shown by the owner, highlight incomplete input and block Next/progress navigation.
 - [x] Prefill the real login email once without replacing client edits; keep Preview blank. All 44 tests passed; local browser checks at 927px/390px confirmed blocked invalid input, successful progression, editable email and deletion surviving reload using intercepted API responses. No deployment or production writes; live session flow remains for post-release verification.

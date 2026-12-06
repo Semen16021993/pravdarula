@@ -62,7 +62,7 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
       </header>
 
       <main className="onboarding-main mx-auto flex min-h-[calc(100svh-5.5rem)] min-w-0 max-w-3xl flex-col px-4 pb-6 pt-4 sm:px-8 sm:pt-5">
-        <div key={step} className="onboarding-enter flex min-h-0 flex-1 flex-col">
+        <div key={step} className={`onboarding-enter flex min-h-0 flex-1 flex-col ${step === 2 ? "onboarding-plan" : ""}`}>
           <img
             src={screen.image}
             alt={screen.alt}
@@ -88,7 +88,7 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
           <div className="onboarding-dots order-first col-span-2 flex justify-center gap-2 sm:order-none" aria-hidden="true">
             {screens.map((_, index) => <span key={index} className={`h-1.5 w-5 rounded-full ${index === step ? "bg-primary" : "bg-border"}`} />)}
           </div>
-          <Button size="lg" className="min-h-12 justify-self-end" onClick={() => step < 2 ? setStep(step + 1) : onComplete()}>
+          <Button size="lg" className="onboarding-next min-h-12 justify-self-end" onClick={() => step < 2 ? setStep(step + 1) : onComplete()}>
             {screen.action}<ArrowRight />
           </Button>
         </div>

@@ -4,6 +4,7 @@ import { Constructor } from "@/components/constructor/Constructor";
 import { Onboarding } from "@/components/constructor/Onboarding";
 import { Login } from "@/components/constructor/Login";
 import { isProjectPreview } from "@/lib/preview-mode";
+import { useMobileTypography } from "@/lib/mobile-typography";
 
 type CurrentUser = { id: string; email: string };
 
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/")({
 });
 
 function DocumentEntry() {
+  useMobileTypography();
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined);
   const [started, setStarted] = useState(false);
   const [preview, setPreview] = useState(false);

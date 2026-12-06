@@ -255,7 +255,7 @@ function StageStep({ s, set }: P) {
           </div>
         </div>
       )}
-      <Button className="mt-8" size="lg" disabled={!s.stage || (s.stage === 3 && s.hasMaterials === null)} onClick={() => set({ step: "form" })}>Дальше — анкета</Button>
+      <Button className="mt-6 w-full sm:mt-8 sm:w-auto" size="lg" disabled={!s.stage || (s.stage === 3 && s.hasMaterials === null)} onClick={() => set({ step: "form" })}>Дальше — анкета</Button>
     </section>
   );
 }
@@ -335,12 +335,12 @@ function FormStep({ s, set, preview }: P) {
         </div>
       </div>
 
-      <label className="mt-6 flex items-start gap-3 text-sm">
-        <Checkbox checked={s.consent} onCheckedChange={(c) => set({ consent: c === true })} className="mt-0.5 shrink-0" />
+      <div className="consent-line mt-6 flex items-start gap-3 text-sm leading-normal">
+        <Checkbox aria-label="Даю согласие на обработку персональных данных и принимаю политику обработки" checked={s.consent} onCheckedChange={(c) => set({ consent: c === true })} className="mt-0.5 shrink-0" />
         <span>Даю <LegalDialog title="Согласие на обработку персональных данных" sections={consentText} version={CONSENT_VERSION}>согласие на обработку персональных данных</LegalDialog> и принимаю <LegalDialog title="Политика обработки персональных данных" sections={policyText} version={POLICY_VERSION}>политику обработки</LegalDialog>.</span>
-      </label>
+      </div>
       {consentError && <p role="alert" className="mt-3 text-sm text-destructive">{consentError}</p>}
-      <Button className="mt-6" size="lg" disabled={!s.consent || saving} onClick={() => void next()}>
+      <Button className="mt-5 w-full sm:mt-6 sm:w-auto" size="lg" disabled={!s.consent || saving} onClick={() => void next()}>
         {saving && <Loader2 className="animate-spin" />}Далее
       </Button>
     </section>
@@ -367,11 +367,13 @@ function PayBox({ total, items, s, set, preview, onPaid }: P & { total: number; 
     }
   };
   return (
-    <div className="panel lg:sticky lg:top-6">
-      <p className="text-sm text-muted-foreground">К оплате</p>
-      <p className="font-serif text-4xl font-bold text-heading">{rub(total)}</p>
+    <div className="panel payment-summary lg:sticky lg:top-6">
+      <div className="payment-total">
+        <p className="text-sm text-muted-foreground">К оплате</p>
+        <p className="font-serif text-4xl font-bold text-heading">{rub(total)}</p>
+      </div>
       {s.status === "failed" && <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{err || "Оплата не подтверждена — доступ не открыт. Попробуйте ещё раз."}</p>}
-      <Button className="mt-5 w-full" size="lg" disabled={!items.length || s.status === "pending"} onClick={pay}>
+      <Button className="mt-3 w-full sm:mt-5" size="lg" disabled={!items.length || s.status === "pending"} onClick={pay}>
         {s.status === "pending" ? <><Loader2 className="animate-spin" /> Переходим к оплате…</> : preview ? "Открыть демо-документы" : "Оплатить"}
       </Button>
       <p className="mt-3 text-xs text-muted-foreground">Оплата через Яндекс Пэй: картой, СБП или частями со Сплитом.</p>

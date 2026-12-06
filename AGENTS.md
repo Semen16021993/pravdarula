@@ -51,3 +51,4 @@ use the editor.
 - YDB migration postconditions compare declared structure (column names/types, primary key, index names) only; YDB-assigned storage/partition defaults are then recorded as the accepted schema, because they cannot be known before creation.
 - Consent registry is owner-only: the server checks the session email against ADMIN_EMAILS (default in yandex-api/index.ts) on GET /api/admin/consents; the client list in src/lib/cabinet.ts only toggles the tab, so keep both in sync.
 - Keep questionnaire validation and one-time login-email prefilling in a browser-safe helper; validate both the Next action and progress navigation, and persist initialization so deleted or replaced emails are not auto-restored.
+- Apply mobile no-orphan spacing after hydration to presentation text only, restoring ordinary spaces on desktop; never transform form values or generated documents.

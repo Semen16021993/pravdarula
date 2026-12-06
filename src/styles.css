@@ -225,6 +225,12 @@ button:hover .document-card-hint, button:focus-visible .document-card-hint { ani
 .app-shell main section, .app-shell .panel { min-width: 0; }
 .app-shell input { max-width: 100%; min-width: 0; }
 .app-shell button:not(.wallet-toggle) { max-width: 100%; }
+.app-shell .consent-line .legal-text-link {
+  display: inline; height: auto; min-height: 0; padding: 0;
+  white-space: normal; font: inherit; line-height: inherit;
+  vertical-align: baseline; color: var(--primary);
+  text-decoration: underline; text-underline-offset: 2px;
+}
 .wallet-card, .wallet-body { min-width: 0; }
 .wallet-card[data-open="true"] .wallet-chevron { transform: rotate(180deg); }
 
@@ -272,7 +278,7 @@ button:hover .document-card-hint, button:focus-visible .document-card-hint { ani
   .onboarding-copy > p + p { margin-top: .625rem; }
   .onboarding-actions {
     position: sticky; bottom: 0; z-index: 10;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     margin-top: .75rem; padding-block: .5rem;
     padding-bottom: max(.5rem, env(safe-area-inset-bottom));
     background: var(--background); gap: .5rem;
@@ -280,4 +286,17 @@ button:hover .document-card-hint, button:focus-visible .document-card-hint { ani
   .onboarding-dots { order: 0; grid-column: auto; gap: .25rem; }
   .onboarding-dots > span { width: .75rem; }
   .onboarding-actions button { padding-inline: 1rem; }
+  .onboarding-actions .onboarding-next { grid-column: 1 / -1; width: 100%; }
+  .onboarding-plan { justify-content: space-evenly; gap: .75rem; }
+  .onboarding-plan .onboarding-image { height: clamp(5rem, calc(100svh - 32rem), 12rem); margin-bottom: 0; }
+  .onboarding-plan .onboarding-copy { margin-top: 0; }
+  .app-shell .consent-line { line-height: 1.45; }
+  .app-shell .consent-line .legal-text-link { min-height: 0; }
+  .payment-total { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem; }
+  .payment-total > p:last-child { font-size: 2rem; line-height: 1.1; white-space: nowrap; }
+  .payment-summary > p:last-child { margin-top: .5rem; line-height: 1.4; }
+}
+
+@media (max-width: 359px) {
+  .onboarding-plan .onboarding-image { height: 5rem; }
 }
